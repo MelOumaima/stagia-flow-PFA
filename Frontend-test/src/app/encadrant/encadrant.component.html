@@ -1,0 +1,59 @@
+<mat-toolbar color="primary">
+  <button mat-icon-button aria-label="Menu" (click)="myDrawer.toggle()">
+    <mat-icon>menu</mat-icon>
+  </button>
+  <span style="margin-left: 8px; font-weight: bold; font-size: 20px; display: flex; align-items: center;">
+    <mat-icon style="margin-right: 4px;">school</mat-icon>
+    StagiaFlow
+  </span>
+  <span  style="flex: auto"></span>
+  <button mat-icon-button aria-label="Ajouter">
+    <mat-icon>add</mat-icon>
+  </button>
+  <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Compte utilisateur">
+    <mat-icon>account_circle</mat-icon>
+  </button>
+  <mat-menu #menu="matMenu">
+    <button mat-menu-item [routerLink]="['/monCompte']">Mon compte</button>
+    <button mat-menu-item>Déconnexion</button>
+  </mat-menu>
+</mat-toolbar>
+
+<mat-drawer-container>
+  <mat-drawer #myDrawer opened="true" mode="side" position="start">
+    <mat-list>
+      <mat-list-item>
+        <button mat-button [routerLink]="['/']">
+          <mat-icon>home</mat-icon>
+          Accueil
+        </button>
+      </mat-list-item>
+      <mat-list-item>
+        <button mat-button [routerLink]="['/projets']">
+          <mat-icon>folder</mat-icon>
+          Mes Projets
+        </button>
+      </mat-list-item>
+      <mat-list-item>
+        <button mat-button [routerLink]="['/dashboard']">
+          <mat-icon>dashboard</mat-icon>
+          Tableau de bord
+        </button>
+      </mat-list-item>
+      <mat-list-item>
+        <button mat-button [routerLink]="['/settings']">
+          <mat-icon>settings</mat-icon>
+          Paramètres
+        </button>
+      </mat-list-item>
+    </mat-list>
+  </mat-drawer>
+  <mat-drawer-content>
+    <div style="min-height: 600px">
+      <router-outlet>
+
+      </router-outlet>
+
+    </div>
+  </mat-drawer-content>
+</mat-drawer-container>
