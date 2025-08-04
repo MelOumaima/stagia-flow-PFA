@@ -46,7 +46,7 @@ public class MessageRestController {
 
         List<ChatMessageDTO> dtoList = messages.stream().map(msg -> {
             ChatMessageDTO dto = new ChatMessageDTO();
-            dto.setSender(msg.getSender().getEmail());
+            dto.setSender(msg.getSender().getName());
             dto.setContent(msg.getContent());
             dto.setType(msg.getType().name());
             dto.setTimestamp(msg.getTimestamp().format(formatter));
@@ -56,14 +56,24 @@ public class MessageRestController {
         return ResponseEntity.ok(dtoList);
     }
 
+
     @PostMapping("/send")
     public ResponseEntity<Map<String, String>> sendMessage(@RequestBody Message message) {
+        if (message.getSenderEmail() != null) {
+            User user = userRepository.findByEmail(message.getSenderEmail());
+            if (user != null) {
+                message.setSender(user);
+            }
+        }
+
         messageservice.handleMessage(message);
+
         Map<String, String> response = new HashMap<>();
         response.put("status", "ok");
         response.put("message", "Message traité et notifications envoyées");
         return ResponseEntity.ok(response);
     }
+
 
 
 }

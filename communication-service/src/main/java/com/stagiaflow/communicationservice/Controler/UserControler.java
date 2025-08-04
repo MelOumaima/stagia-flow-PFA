@@ -43,8 +43,29 @@ public class UserControler {
         return ResponseEntity.ok(exists);
     }
 
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
+        User user = userRepository.findByEmail(loginRequest.email);
+
+        if (user != null) {
+            // Vérifie mot de passe en clair (à adapter pour hash)
+            if (user.getPassword().equals(loginRequest.password)) {
+                // Supprime le mot de passe du user avant de retourner (optionnel)
+                user.setPassword(null);
+                return ResponseEntity.ok(user);
+            }
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Email ou mot de passe incorrect");
+    }
 
 
 
+    // DTO pour la requête login (email + password)
+    public static class LoginRequest {
+        public String email;
+        public String password;
+
+        // getters/setters si besoin
+    }
 
 }
