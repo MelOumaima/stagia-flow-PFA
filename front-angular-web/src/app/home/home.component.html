@@ -1,0 +1,80 @@
+<mat-toolbar color="primary" class="navbar">
+  <button mat-icon-button class="mobile-toggle" (click)="toggleDrawer()">
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <span class="logo"> ILEM</span>
+  <span class="spacer"></span>
+
+  <nav class="nav-links">
+    <button mat-button routerLink="/">Accueil</button>
+    <button mat-button routerLink="/about">À propos</button>
+    <button mat-button routerLink="/contact">Contact</button>
+  </nav>
+</mat-toolbar>
+
+<div class="content-container">
+  <!-- Sidebar -->
+  <nav class="sidebar mat-elevation-z3">
+    <mat-nav-list>
+      <a mat-list-item routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">
+        <mat-icon>home</mat-icon>
+        <span class="link-text">Accueil</span>
+      </a>
+      <a mat-list-item routerLink="/about" routerLinkActive="active-link">
+        <mat-icon>dashboard</mat-icon>
+        <span class="link-text">Dashboard 1</span>
+      </a>
+      <a mat-list-item routerLink="/contact" routerLinkActive="active-link">
+        <mat-icon>bar_chart</mat-icon>
+        <span class="link-text">Dashboard 2</span>
+      </a>
+      <a mat-list-item routerLink="/home/chat" routerLinkActive="active-link">
+        <mat-icon>chat</mat-icon>
+        <span class="link-text">Chat</span>
+      </a>
+
+      <a mat-list-item routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">
+        <mat-icon>home</mat-icon>
+        <span class="link-text">Accueil</span>
+      </a>
+      <a mat-list-item routerLink="/about" routerLinkActive="active-link">
+        <mat-icon>dashboard</mat-icon>
+        <span class="link-text">Dashboard 1</span>
+      </a>
+      <a mat-list-item routerLink="/contact" routerLinkActive="active-link">
+        <mat-icon>bar_chart</mat-icon>
+        <span class="link-text">Dashboard 2</span>
+      </a>
+      <a mat-list-item routerLink="/home/chat" routerLinkActive="active-link">
+        <mat-icon>chat</mat-icon>
+        <span class="link-text">Chat</span>
+      </a>
+      <a mat-list-item routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">
+        <mat-icon>home</mat-icon>
+        <span class="link-text">Accueil</span>
+      </a>
+      <a mat-list-item routerLink="/about" routerLinkActive="active-link">
+        <mat-icon>dashboard</mat-icon>
+        <span class="link-text">Dashboard 1</span>
+      </a>
+      <a mat-list-item routerLink="/contact" routerLinkActive="active-link">
+        <mat-icon>bar_chart</mat-icon>
+        <span class="link-text">Dashboard 2</span>
+      </a>
+      <a mat-list-item routerLink="/home/chat" routerLinkActive="active-link">
+        <mat-icon>chat</mat-icon>
+        <span class="link-text">Chat</span>
+      </a>
+
+      <!-- Tu peux rajouter plus d'items si tu veux -->
+    </mat-nav-list>
+  </nav>
+
+  <!-- Contenu principal -->
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+
