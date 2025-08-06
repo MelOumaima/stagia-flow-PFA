@@ -7,6 +7,7 @@ import com.stagiaflow.projectservice.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -20,7 +21,14 @@ public class ProjetService {
 
     // Créer un projet avec un stagiaire affecté
     public Projet createProjet(Projet projet, Long stagiaireId) {
+        if (projet.getEncadrant() != null && projet.getEncadrant().getId() != null) {
+            User encadrant = userRepository.findById(projet.getEncadrant().getId()).orElse(null);
+            if (encadrant != null) {
+                projet.setEncadrant(encadrant);
+            }
+        }
         Projet savedProjet = projetRepository.save(projet);
+
         if (stagiaireId != null) {
             User stagiaire = userRepository.findById(stagiaireId).orElse(null);
             if (stagiaire != null) {
@@ -28,8 +36,10 @@ public class ProjetService {
                 userRepository.save(stagiaire);
             }
         }
+
         return savedProjet;
     }
+
 
     // Liste des projets d’un encadrant
     public List<Projet> getProjetsByEncadrant(Long encadrantId) {
@@ -50,4 +60,25 @@ public class ProjetService {
             userRepository.save(stagiaire);
         }
     }
+
+    public Projet createProjetAvecFichier(String titre, String description, LocalDate dateDebut, LocalDate dateFin, Long encadrantId, String fileName) {
+        User encadrant = userRepository.findById(encadrantId)
+                .orElseThrow(() -> new RuntimeException("Encadrant non trouvé"));
+
+        Projet projet = Projet.builder()
+                .titre(titre)
+                .description(description)
+                .dateDebut(dateDebut)
+                .dateFin(dateFin)
+                .file(fileName) // ici on met seulement le nom du fichier pour l'instant
+                .encadrant(encadrant)
+                .build();
+
+        return projetRepository.save(projet);
+    }
+
+    public List<Projet> getAllProjets() {
+        return projetRepository.findAll();
+    }
+
 }
