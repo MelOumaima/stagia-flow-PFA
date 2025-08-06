@@ -7,15 +7,18 @@
     StagiaFlow
   </span>
   <span  style="flex: auto"></span>
-  <button mat-icon-button aria-label="Ajouter">
+  <button mat-icon-button aria-label="Ajouter" [routerLink]="['/encadrant/addProject']">
     <mat-icon>add</mat-icon>
+  </button>
+  <button mat-button *ngIf="authService.isAuthenticated">
+    {{authService.username}}
   </button>
   <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Compte utilisateur">
     <mat-icon>account_circle</mat-icon>
   </button>
   <mat-menu #menu="matMenu">
-    <button mat-menu-item [routerLink]="['/monCompte']">Mon compte</button>
-    <button mat-menu-item>Déconnexion</button>
+    <button mat-menu-item [routerLink]="['/encadrant/monCompte']">Mon compte</button>
+    <button mat-menu-item (click)="logout()">Déconnexion</button>
   </mat-menu>
 </mat-toolbar>
 
@@ -23,25 +26,25 @@
   <mat-drawer #myDrawer opened="true" mode="side" position="start">
     <mat-list>
       <mat-list-item>
-        <button mat-button [routerLink]="['/']">
+        <button mat-button [routerLink]="['/encadrant/accueil']">
           <mat-icon>home</mat-icon>
           Accueil
         </button>
       </mat-list-item>
       <mat-list-item>
-        <button mat-button [routerLink]="['/projets']">
+        <button mat-button [routerLink]="['/encadrant/projets']">
           <mat-icon>folder</mat-icon>
           Mes Projets
         </button>
       </mat-list-item>
       <mat-list-item>
-        <button mat-button [routerLink]="['/dashboard']">
+        <button mat-button [routerLink]="['/encadrant/dashboard']">
           <mat-icon>dashboard</mat-icon>
           Tableau de bord
         </button>
       </mat-list-item>
       <mat-list-item>
-        <button mat-button [routerLink]="['/settings']">
+        <button mat-button [routerLink]="['/encadrant/settings']">
           <mat-icon>settings</mat-icon>
           Paramètres
         </button>
@@ -50,9 +53,7 @@
   </mat-drawer>
   <mat-drawer-content>
     <div style="min-height: 600px">
-      <router-outlet>
-
-      </router-outlet>
+      <router-outlet> </router-outlet>
 
     </div>
   </mat-drawer-content>
