@@ -1,0 +1,85 @@
+<div class="auth-container">
+  <mat-card class="auth-card">
+    <div class="tabs">
+      <button
+              mat-button
+              [class.active]="mode === 'register'"
+              (click)="mode = 'register'"
+      >
+        Registre
+      </button>
+      <button
+              mat-button
+              [class.active]="mode === 'login'"
+              (click)="mode = 'login'"
+      >
+        Connexion
+      </button>
+    </div>
+
+    <form
+            *ngIf="mode === 'register'"
+            [formGroup]="registerForm"
+            (ngSubmit)="onRegister()"
+            class="form"
+    >
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Nom</mat-label>
+        <input matInput formControlName="nom" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Prénom</mat-label>
+        <input matInput formControlName="prenom" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Mot de passe</mat-label>
+        <input matInput type="password" formControlName="mot_de_passe" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Rôle</mat-label>
+        <mat-select formControlName="role">
+          <mat-option *ngFor="let role of roles" [value]="role.value">
+            {{ role.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" type="submit" class="btn-submit">
+        S'inscrire
+      </button>
+    </form>
+
+    <form
+            *ngIf="mode === 'login'"
+            [formGroup]="loginForm"
+            (ngSubmit)="onLogin()"
+            class="form"
+    >
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Mot de passe</mat-label>
+        <input matInput type="password" formControlName="mot_de_passe" />
+      </mat-form-field>
+
+      <button mat-flat-button color="accent" type="submit" class="btn-submit">
+        Se connecter
+      </button>
+    </form>
+
+    <div class="message" *ngIf="message">
+      {{ message }}
+    </div>
+  </mat-card>
+</div>
