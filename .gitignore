@@ -1,4 +1,9 @@
+node_modules/
+**/node_modules/
 target/
+<<<<<<< HEAD
+.idea/
+=======
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
@@ -29,7 +34,8 @@ build/
 !**/src/test/**/build/
 
 ### VS Code ###
+>>>>>>> remotes/ziadelkhomssi/stagia-flow/master
 .vscode/
-
-### Mac OS ###
+*.log
 .DS_Store
+Thumbs.db
