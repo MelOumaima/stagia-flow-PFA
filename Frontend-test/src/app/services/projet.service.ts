@@ -1,0 +1,45 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ProjetService {
+
+ private baseUrl = `${environment.apiUrl}/projets`;
+
+  constructor(private http: HttpClient) {}
+
+  // Obtenir tous les projets
+  getAllProjets(): Observable<any[]> {
+    return this.http.get<any[]>(this.baseUrl);
+  }
+
+  // Obtenir les projets d’un encadrant
+  getProjetsByEncadrant(encadrantId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/encadrant/${encadrantId}`);
+  }
+
+  // Obtenir un projet par ID
+  getProjetById(id: number): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/${id}`);
+  }
+
+  // Créer un projet avec un stagiaire
+  createProjet(projet: any, stagiaireId?: number): Observable<any> {
+    const url = stagiaireId ? `${this.baseUrl}/create?stagiaireId=${stagiaireId}` : `${this.baseUrl}/create`;
+    return this.http.post<any>(url, projet);
+  }
+
+  // Affecter un stagiaire à un projet
+  assignStagiaire(projetId: number, stagiaireId: number): Observable<any> {
+    return this.http.put(`${this.baseUrl}/${projetId}/assign-stagiaire?stagiaireId=${stagiaireId}`, {});
+  }
+
+  ajouterTacheAuProjet(tache: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/add-tache`, tache);
+  }
+
+}

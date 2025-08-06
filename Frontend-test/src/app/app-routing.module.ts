@@ -7,15 +7,21 @@ import { SettingsComponentComponent } from './settings-component/settings-compon
 import { CompteComponentComponent } from './compte-component/compte-component.component';
 import { LoginComponent } from './login/login.component'
 import { EncadrantComponent } from './encadrant/encadrant.component'
+import { AjouterProjetComponentComponent } from './ajouter-projet-component/ajouter-projet-component.component'
+import { ProjetDetailComponent } from './projet-detail/projet-detail.component'
 
 const routes: Routes = [
   { path: '', component: LoginComponent },
-  { path: 'encadrant', component: EncadrantComponent },
-  { path: 'accueil', component: AccueilComponentComponent },
-  { path: 'projets', component: ProjetsComponentComponent },
-  { path: 'dashboard', component: DashboardComponentComponent },
-  { path: 'settings', component: SettingsComponentComponent },
-  { path: 'monCompte', component: CompteComponentComponent }
+  { path: 'encadrant', component: EncadrantComponent, children: [
+      { path: 'accueil', component: AccueilComponentComponent },
+      { path: 'projets', component: ProjetsComponentComponent },
+      { path: 'dashboard', component: DashboardComponentComponent },
+      { path: 'settings', component: SettingsComponentComponent },
+      { path: 'monCompte', component: CompteComponentComponent },
+      { path: 'addProject', component: AjouterProjetComponentComponent},
+      { path: 'projets/:id', component: ProjetDetailComponent }
+
+  ] }
 ];
 
 
