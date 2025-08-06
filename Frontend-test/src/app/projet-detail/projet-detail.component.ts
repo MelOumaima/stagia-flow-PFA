@@ -17,6 +17,8 @@ export class ProjetDetailComponent implements OnInit {
   stagiaireForm!: FormGroup;
   tacheForm!: FormGroup;
 
+  tabIndex: number = 0;
+
   constructor(
     private route: ActivatedRoute,
     private projetService: ProjetService,

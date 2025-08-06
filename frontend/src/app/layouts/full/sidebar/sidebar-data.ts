@@ -195,12 +195,12 @@ export const navItems: NavItem[] = [
       },
     ],
   },
-  
+
   {
     displayName: 'Blog',
     iconName: 'chart-donut-3',
     bgcolor: 'secondary',
-    
+
     route: 'apps/blog',
     children: [
       {
@@ -471,7 +471,7 @@ export const navItems: NavItem[] = [
     iconName: 'layout',
     route: 'widgets',
     bgcolor: 'success',
-    
+
     children: [
       {
         displayName: 'Cards',
@@ -527,7 +527,7 @@ export const navItems: NavItem[] = [
     displayName: 'Elements',
     iconName: 'apps',
     bgcolor: 'secondary',
-    
+
     route: 'forms/forms-elements',
     children: [
       {
@@ -637,7 +637,7 @@ export const navItems: NavItem[] = [
     chipClass: 'bg-light-primary text-primary',
     chipContent: 'PRO',
   },
-  
+
   {
     navCap: 'Tables',
   },
@@ -646,7 +646,7 @@ export const navItems: NavItem[] = [
     iconName: 'layout',
     route: 'tables',
     bgcolor: 'warning',
-    
+
     children: [
       {
         displayName: 'Basic Table',
@@ -904,7 +904,7 @@ export const navItems: NavItem[] = [
         bgcolor: 'tranparent',
         external: true,
         chip: true,
-        chipClass: 'bg-light-primary text-primary', 
+        chipClass: 'bg-light-primary text-primary',
         chipContent: 'PRO',
         route: 'https://spike-angular-pro-main.netlify.app/authentication/login',
       },
@@ -938,7 +938,7 @@ export const navItems: NavItem[] = [
     displayName: 'Forgot Pwd',
     iconName: 'rotate',
     bgcolor: 'success',
-    
+
     route: '/authentication',
     children: [
       {
@@ -967,7 +967,7 @@ export const navItems: NavItem[] = [
     displayName: 'Two Steps',
     iconName: 'zoom-code',
     bgcolor: 'error',
-    
+
     route: '/authentication',
     children: [
       {
