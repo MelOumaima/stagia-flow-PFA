@@ -1,0 +1,80 @@
+<!-- If the user is not connected, show the username input page -->
+<div *ngIf="!isConnected" id="username-page">
+  <div class="username-page-container">
+    <h1 class="title">Bienvenue !</h1>
+    <form (ngSubmit)="connect()">
+      <div class="form-group">
+        <input
+          [(ngModel)]="username"
+          name="username"
+          type="text"
+          id="name"
+          placeholder="Username"
+          autocomplete="off"
+          class="form-control"
+        />
+      </div>
+      <div class="form-group">
+        <button type="submit" class="accent username-submit">Start Chatting</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- If the user is connected, show the chatroom interface -->
+<div *ngIf="isConnected" id="chatroom">
+  <div class="chat-container">
+    <div class="chat-header">
+      <h2>WebSocket Chat App</h2>
+    </div>
+
+    <div *ngIf="connectingMessage" class="connecting">{{ connectingMessage }}</div>
+
+    <ul id="messageArea">
+      <li
+        *ngFor="let message of messages"
+        [ngClass]="{
+          'event-message': message.type !== 'CHAT',
+          'chat-message': message.type === 'CHAT',
+          'self-message': message.sender === username
+        }"
+      >
+        <!-- DiceBear Avatar -->
+        <img
+          *ngIf="message.type === 'CHAT'"
+          [src]="getAvatarUrl(message.sender)"
+          class="avatar"
+          alt="avatar"
+        />
+
+        <span *ngIf="message.type === 'CHAT'">{{ message.sender }}</span>
+
+        <p>
+          {{
+          message.type === 'CHAT'
+          ? message.content
+          : message.sender + ' ' + (message.type === 'JOIN' ? 'joined!' : 'left!')
+          }}
+        </p>
+      </li>
+    </ul>
+
+    <form (ngSubmit)="sendMessage()" id="typingArea">
+      <div class="form-group">
+        <div class="input-group clearfix">
+          <input
+            [(ngModel)]="message"
+            name="message"
+            type="text"
+            id="message"
+            placeholder="Write a message..."
+            autocomplete="off"
+            class="form-control"
+          />
+          <button type="submit" class="primary">Send</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
