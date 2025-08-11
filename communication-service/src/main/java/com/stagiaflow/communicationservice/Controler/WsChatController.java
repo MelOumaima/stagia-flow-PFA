@@ -68,7 +68,7 @@ public class WsChatController {
             if (user != null) {
                 message.setSender(user);
                 message.setType(WsChatMessageType.JOIN);
-                message.setContent(user.getName() + " a rejoint le chat");
+                message.setContent(user.getFirstName() +user.getLastName()  + " a rejoint le chat");
                 message.setTimestamp(LocalDateTime.now());
 
                 // Stocker le username dans la session WebSocket

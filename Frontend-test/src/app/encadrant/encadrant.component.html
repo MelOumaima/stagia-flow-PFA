@@ -6,12 +6,12 @@
     <mat-icon style="margin-right: 4px;">school</mat-icon>
     StagiaFlow
   </span>
-  <span  style="flex: auto"></span>
+  <span style="flex: auto"></span>
   <button mat-icon-button aria-label="Ajouter" [routerLink]="['/encadrant/addProject']">
     <mat-icon>add</mat-icon>
   </button>
   <button mat-button *ngIf="authService.isAuthenticated">
-    {{authService.username}}
+    {{ authService.username }}
   </button>
   <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Compte utilisateur">
     <mat-icon>account_circle</mat-icon>
@@ -23,7 +23,7 @@
 </mat-toolbar>
 
 <mat-drawer-container>
-  <mat-drawer #myDrawer opened="true" mode="side" position="start">
+  <mat-drawer #myDrawer opened mode="side" position="start">
     <mat-list>
       <mat-list-item>
         <button mat-button [routerLink]="['/encadrant/accueil']">
@@ -49,12 +49,18 @@
           Paramètres
         </button>
       </mat-list-item>
+      <mat-list-item>
+        <button mat-button [routerLink]="['/encadrant/chat']">
+          <mat-icon>chat</mat-icon>
+          Discussion
+        </button>
+      </mat-list-item>
     </mat-list>
   </mat-drawer>
+
   <mat-drawer-content>
     <div style="min-height: 600px">
-      <router-outlet> </router-outlet>
-
+      <router-outlet></router-outlet>
     </div>
   </mat-drawer-content>
 </mat-drawer-container>

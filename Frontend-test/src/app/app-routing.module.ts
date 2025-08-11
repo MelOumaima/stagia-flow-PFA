@@ -9,6 +9,7 @@ import { LoginComponent } from './login/login.component'
 import { EncadrantComponent } from './encadrant/encadrant.component'
 import { AjouterProjetComponentComponent } from './ajouter-projet-component/ajouter-projet-component.component'
 import { ProjetDetailComponent } from './projet-detail/projet-detail.component'
+import { DiscussionComponent } from './discussion/discussion.component';
 
 const routes: Routes = [
   { path: '', component: LoginComponent },
@@ -17,6 +18,7 @@ const routes: Routes = [
       { path: 'projets', component: ProjetsComponentComponent },
       { path: 'dashboard', component: DashboardComponentComponent },
       { path: 'settings', component: SettingsComponentComponent },
+      { path: 'chat', component: DiscussionComponent },
       { path: 'monCompte', component: CompteComponentComponent },
       { path: 'addProject', component: AjouterProjetComponentComponent},
       { path: 'projets/:id', component: ProjetDetailComponent }

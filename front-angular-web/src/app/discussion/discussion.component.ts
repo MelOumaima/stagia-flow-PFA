@@ -1,7 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
-import { UserService, User } from '../services/user.service';
 import { MessageService, ChatMessage } from '../services/message.service';
-import { AuthService } from '../services/auth.service';
+import { AuthService,User } from '../services/auth.service';
 import { WebsocketService } from '../services/websocket.service';
 
 @Component({

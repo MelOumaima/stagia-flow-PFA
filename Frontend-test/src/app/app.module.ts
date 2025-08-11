@@ -1,9 +1,15 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';        // <-- ajouter FormsModule
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';  // <-- Angular Animations
+import { HttpClientModule } from '@angular/common/http';
+
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+
 import { EncadrantComponent } from './encadrant/encadrant.component';
 
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -15,8 +21,6 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { ReactiveFormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatDividerModule } from '@angular/material/divider';
@@ -26,7 +30,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatOptionModule } from '@angular/material/core';
 import { MatTabsModule } from '@angular/material/tabs';
 
-
 import { AccueilComponentComponent } from './accueil-component/accueil-component.component';
 import { ProjetsComponentComponent } from './projets-component/projets-component.component';
 import { DashboardComponentComponent } from './dashboard-component/dashboard-component.component';
@@ -35,8 +38,11 @@ import { CompteComponentComponent } from './compte-component/compte-component.co
 import { LoginComponent } from './login/login.component';
 import { AjouterProjetComponentComponent } from './ajouter-projet-component/ajouter-projet-component.component';
 import { ProjetDetailComponent } from './projet-detail/projet-detail.component';
+import { DiscussionComponent } from './discussion/discussion.component';
 
-
+import { AuthService } from './services/auth.service';
+import { MessageService } from './services/message.service';
+import { WebsocketService } from './services/websocket.service';
 
 @NgModule({
   declarations: [
@@ -49,11 +55,18 @@ import { ProjetDetailComponent } from './projet-detail/projet-detail.component';
     CompteComponentComponent,
     LoginComponent,
     AjouterProjetComponentComponent,
-    ProjetDetailComponent
+    ProjetDetailComponent,
+    DiscussionComponent
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
+
+    FormsModule,                 // <-- Ajouté pour [(ngModel)]
+    ReactiveFormsModule,
+    HttpClientModule,
+    BrowserAnimationsModule,     // <-- Ajouté pour Angular Material animations
+
     MatSidenavModule,
     MatToolbarModule,
     MatIconModule,
@@ -63,8 +76,6 @@ import { ProjetDetailComponent } from './projet-detail/projet-detail.component';
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
-    ReactiveFormsModule,
-    HttpClientModule,
     MatDatepickerModule,
     MatNativeDateModule,
     MatDividerModule,
@@ -73,9 +84,6 @@ import { ProjetDetailComponent } from './projet-detail/projet-detail.component';
     MatSelectModule,
     MatOptionModule,
     MatTabsModule,
-
-
-
   ],
   providers: [
     provideAnimationsAsync()
