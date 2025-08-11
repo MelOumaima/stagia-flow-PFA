@@ -1,6 +1,5 @@
 package com.stagiaflow.communicationservice.Controler;
 
-import com.stagiaflow.communicationservice.Model.ChatMessageDTO;
 import com.stagiaflow.communicationservice.Model.Message;
 import com.stagiaflow.communicationservice.Model.User;
 import com.stagiaflow.communicationservice.Repository.MessageRepository;
@@ -8,19 +7,14 @@ import com.stagiaflow.communicationservice.Repository.UserRepository;
 import com.stagiaflow.communicationservice.Service.MessageService;
 import com.stagiaflow.communicationservice.Service.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.datetime.standard.DateTimeFormatterFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.web.bind.annotation.*;
 
-import org.springframework.mail.javamail.JavaMailSender;
-
-import java.time.format.DateTimeFormatter;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
-
 
 
 @RestController
@@ -39,40 +33,46 @@ public class MessageRestController {
 
 
     @GetMapping("/history")
-    public ResponseEntity<List<ChatMessageDTO>> getMessageHistory() {
+    public ResponseEntity<List<Message>> getMessageHistory() {
+        // Récupérer tous les messages triés par timestamp
         List<Message> messages = messageRepository.findAllByOrderByTimestampAsc();
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
-        List<ChatMessageDTO> dtoList = messages.stream().map(msg -> {
-            ChatMessageDTO dto = new ChatMessageDTO();
-            dto.setSender(msg.getSender().getName());
-            dto.setContent(msg.getContent());
-            dto.setType(msg.getType().name());
-            dto.setTimestamp(msg.getTimestamp().format(formatter));
-            return dto;
-        }).collect(Collectors.toList());
-
-        return ResponseEntity.ok(dtoList);
+        // Retourner la liste des messages directement
+        return ResponseEntity.ok(messages);
     }
+
 
 
     @PostMapping("/send")
     public ResponseEntity<Map<String, String>> sendMessage(@RequestBody Message message) {
-        if (message.getSenderEmail() != null) {
-            User user = userRepository.findByEmail(message.getSenderEmail());
-            if (user != null) {
-                message.setSender(user);
-            }
+        Map<String, String> response = new HashMap<>();
+
+        // Vérification de l'email de l'expéditeur
+        if (message.getSenderEmail() == null ) {
+            response.put("status", "error");
+            response.put("message", "L'email de l'expéditeur est manquant");
+            return ResponseEntity.badRequest().body(response);
         }
 
+        // Recherche de l'utilisateur
+        User user = userRepository.findByEmail(message.getSenderEmail());
+        if (user == null) {
+            response.put("status", "error");
+            response.put("message", "Utilisateur introuvable");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+
+        // Association de l'utilisateur et traitement du message
+        message.setTimestamp(LocalDateTime.now());
+        message.setType(message.getType() != null ? message.getType() : WsChatMessageType.CHAT);
+        message.setSender(user);
         messageservice.handleMessage(message);
 
-        Map<String, String> response = new HashMap<>();
         response.put("status", "ok");
         response.put("message", "Message traité et notifications envoyées");
         return ResponseEntity.ok(response);
     }
+
 
 
 
