@@ -1,12 +1,15 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { User } from './user.service';
 
 export interface ChatMessage {
-  senderEmail: string;
+  id?: number;
   content: string;
-  type: string;
   timestamp: string;
+  type: string;
+  sender: User;
 }
 
 @Injectable({
@@ -18,12 +21,22 @@ export class MessageService {
   constructor(private http: HttpClient) {}
 
   getMessageHistory(): Observable<ChatMessage[]> {
-    return this.http.get<ChatMessage[]>(`${this.baseUrl}/history`);
+    return this.http.get<ChatMessage[]>(`${this.baseUrl}/history`).pipe(
+      catchError(err => {
+        console.error('Erreur lors de la récupération de l’historique des messages:', err);
+        throw err; // Relancer l'erreur pour la gérer dans le composant
+      })
+    );
   }
 
-sendMessageToBackend(senderEmail: string, content: string, type: string = 'CHAT') {
-  const message = { senderEmail, content, type };
-  return this.http.post(`${this.baseUrl}/send`, message);
+  sendMessageToBackend(senderEmail: string, content: string, type: string = 'CHAT') {
+    const message = { senderEmail, content, type };
+    return this.http.post(`${this.baseUrl}/send`, message).pipe(
+      catchError(err => {
+        console.error('Erreur lors de l’envoi du message:', err);
+        throw err; // Relancer l'erreur pour la gérer dans le composant
+      })
+    );
+  }
 }
 
-}

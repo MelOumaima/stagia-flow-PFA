@@ -1,13 +1,12 @@
 .chat-container {
   display: flex;
   height: calc(100vh - 64px); /* toolbar height */
-  background: linear-gradient(to bottom right, #a2d4f7, #6a80f6);
   padding: 16px;
 }
 
 .sidebar {
   width: 30%;
-  background: #263238;
+  background: #205C16;
   color: #fff;
   border-radius: 16px;
   padding: 16px;
@@ -60,7 +59,7 @@
 .chat-window {
   flex: 1;
   margin-left: 16px;
-  background: #1e293b;
+  background: #205C16;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
@@ -122,13 +121,13 @@
   max-width: 60%;
   padding: 12px;
   border-radius: 20px;
-  background-color: #4caf50;
+  background-color: 205C16;
   color: white;
   position: relative;
 }
 
 .message.you .bubble {
-  background-color: #2196f3;
+  background-color: 8BDF7C;
 }
 
 .timestamp {
