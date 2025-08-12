@@ -10,31 +10,44 @@ import { AuthService } from '../services/auth.service';
 })
 export class LoginComponent {
   loginForm: FormGroup;
+  errorMessage: string = '';
 
-  constructor(private fb: FormBuilder, private authService: AuthService, private router: Router) {
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private authService: AuthService
+  ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required]
     });
   }
 
-  login(): void {
-    const email = this.loginForm.value.email;
-    const password = this.loginForm.value.password;
+login(): void {
+  if (this.loginForm.invalid) return;
 
-    this.authService.login(email, password).subscribe({
-      next: () => {
-        if (this.authService.roles.includes('ENCADRANT')) {
-          this.router.navigateByUrl("/encadrant");
-        } else if (this.authService.roles.includes('STAGIAIRE')) {
-          this.router.navigateByUrl("/stagiaire");
-        } else {
-          this.router.navigateByUrl("/");
-        }
-      },
-      error: () => {
-        alert('Email ou mot de passe incorrect.');
+  const { email, password } = this.loginForm.value;
+
+  this.authService.login(email, password).subscribe({
+    next: (user) => {
+      this.authService.setUser(user);
+
+      // Affichage dans la console du user connecté
+      console.log('Connexion réussie, currentUser:', this.authService.getUser());
+
+      // Redirection selon rôle
+      if (user.role === 'ENCADRANT') {
+        this.router.navigateByUrl('/encadrant');
+      } else if (user.role === 'STAGIAIRE') {
+        this.router.navigateByUrl('/stagiaire');
+      } else {
+        this.router.navigateByUrl('/');
       }
-    });
-  }
+    },
+    error: () => {
+      this.errorMessage = 'Email ou mot de passe incorrect.';
+    }
+  });
+}
+
 }

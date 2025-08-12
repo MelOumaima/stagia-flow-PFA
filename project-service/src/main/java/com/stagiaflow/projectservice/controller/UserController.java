@@ -52,13 +52,12 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Identifiants incorrects");
         }
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("id", user.getId());
-        response.put("username", user.getFirstName() + " " + user.getLastName());
-        response.put("roles", List.of(user.getRole().name()));
+        // Cache le mot de passe avant de renvoyer l'objet
+        user.setPassword(null);
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(user);
     }
+
 
 
 

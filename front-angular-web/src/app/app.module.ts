@@ -3,7 +3,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpClientModule } from '@angular/common/http';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Routes } from '@angular/router';
 
 // Angular Material modules
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -32,13 +32,29 @@ import { AppComponent } from './app.component';
 import { HomeComponent } from './home/home.component';
 import { DiscussionComponent } from './discussion/discussion.component';
 import { LoginComponent } from './login/login.component';
+import { RegisterComponent } from './register/register.component';
+
+// Routes
+const routes: Routes = [
+  { path: '', component: LoginComponent, pathMatch: 'full' }, // par défaut Register
+  { path: 'login', component: LoginComponent },
+  {
+    path: 'home',
+    component: HomeComponent,
+    children: [
+      { path: 'chat', component: DiscussionComponent }
+    ]
+  },
+  { path: '**', redirectTo: 'login' } // pour toute autre URL
+];
 
 @NgModule({
   declarations: [
     AppComponent,
     HomeComponent,
     DiscussionComponent,
-    LoginComponent
+    LoginComponent,
+    RegisterComponent
   ],
   imports: [
     BrowserModule,
@@ -46,21 +62,9 @@ import { LoginComponent } from './login/login.component';
     ReactiveFormsModule,
     HttpClientModule,
     BrowserAnimationsModule,
+    RouterModule.forRoot(routes),
 
-    RouterModule.forRoot([
-      { path: 'login', component: LoginComponent },
-      { path: '', redirectTo: 'login', pathMatch: 'full' },
-      {
-        path: 'home',
-        component: HomeComponent,
-        children: [
-          { path: 'chat', component: DiscussionComponent }
-        ]
-      },
-      { path: '**', redirectTo: 'login' }
-    ]),
-
-    // Angular Material modules
+    // Angular Material
     MatToolbarModule,
     MatSidenavModule,
     MatListModule,

@@ -3,21 +3,25 @@ import { RouterModule, Routes } from '@angular/router';
 
 import { HomeComponent } from './home/home.component';
 import { ChatComponent } from './chat/chat.component';
-
+import { RegisterComponent } from './register/register.component';
+import { LoginComponent } from './login/login.component';
 const routes: Routes = [
-  { path: 'login', component: LoginComponent },
+  // Page d'inscription/connexion
+  { path: '', component: LoginComponent },
+   { path: 'login', component: LoginComponent  },
 
+  / Layout principal avec ses enfants
   {
     path: 'home',
-    component: HomeComponent, // contient le layout global (toolbar, sidenav)
+    component: HomeComponent,
     children: [
       { path: 'chat', component: DiscussionComponent },
-      // { path: 'about', component: AboutComponent }, // Ajoute d'autres enfants ici
-      // { path: '', component: AccueilComponent }, // page d'accueil par défaut sous /home
+      // { path: 'about', component: AboutComponent },
+      // { path: '', component: AccueilComponent },
     ]
   },
-
-{ path: '', component: LoginComponent },
+  // Route "wildcard" si aucune autre ne correspond
+  { path: '**', redirectTo: 'login' }
 ];
 
 

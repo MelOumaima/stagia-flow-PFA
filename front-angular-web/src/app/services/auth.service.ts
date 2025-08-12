@@ -1,40 +1,85 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { environment } from '../../environments/environment';
+import { Observable, tap } from 'rxjs';
+
+export interface User {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: string;
+  departement: string;
+  photo?: string | null;
+  // autres champs si besoin
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private currentUser: any = null;
+  private currentUser: User | null = null;
+  public isAuthenticated = false;
+  public username = '';
+  public roles: string[] = [];
 
-  constructor() {
+  private apiUrl = `${environment.apiUrl}/users`;
+
+  constructor(private http: HttpClient, private router: Router) {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       this.currentUser = JSON.parse(storedUser);
+      this.isAuthenticated = true;
+      this.roles = this.currentUser.role ? [this.currentUser.role] : [];
+      this.username = this.currentUser.firstName + ' ' + this.currentUser.lastName;
     }
   }
 
-  setUser(user: any) {
+  login(email: string, password: string): Observable<User> {
+    return this.http.post<User>(`${this.apiUrl}/login`, { email, password }).pipe(
+      tap(user => {
+        this.setUser(user);
+      })
+    );
+  }
+
+  setUser(user: User): void {
     this.currentUser = user;
+    this.isAuthenticated = true;
+    this.roles = user.role ? [user.role] : [];
+    this.username = user.firstName + ' ' + user.lastName;
     localStorage.setItem('user', JSON.stringify(user));
   }
 
-  getUser(): any {
+  getUser(): User | null {
     if (!this.currentUser) {
       const storedUser = localStorage.getItem('user');
       if (storedUser) {
         this.currentUser = JSON.parse(storedUser);
+        this.isAuthenticated = true;
+        this.roles = this.currentUser.role ? [this.currentUser.role] : [];
+        this.username = this.currentUser.firstName + ' ' + this.currentUser.lastName;
       }
     }
     return this.currentUser;
   }
 
   isLoggedIn(): boolean {
-    return !!this.getUser();
+    return this.isAuthenticated && this.currentUser !== null;
   }
 
-  logout() {
+  getCurrentUserId(): number | null {
+    return this.currentUser ? this.currentUser.id : null;
+  }
+
+  logout(): void {
     this.currentUser = null;
+    this.isAuthenticated = false;
+    this.username = '';
+    this.roles = [];
     localStorage.removeItem('user');
+    this.router.navigateByUrl('/login');
   }
 }
 

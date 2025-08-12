@@ -15,7 +15,6 @@ import org.springframework.web.socket.messaging.SessionConnectEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 import java.time.LocalDateTime;
-
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -24,6 +23,7 @@ public class WsEventListener {
     private final SimpMessageSendingOperations messageSendingOperations;
     private final UserRepository userRepository;
     private final MessageRepository messageRepository;
+    private final ConnectedUsersManager connectedUsersManager;  // Injecté
 
     @EventListener
     public void handleWsDisconnectListener(SessionDisconnectEvent event) {
@@ -34,6 +34,9 @@ public class WsEventListener {
         if (username != null) {
             log.info("User disconnected: {}", username);
 
+            // Mise à jour des utilisateurs connectés
+            connectedUsersManager.userDisconnected(username);
+
             // Récupérer l'utilisateur
             User user = userRepository.findByEmail(username);
 
@@ -42,7 +45,7 @@ public class WsEventListener {
                 return;
             }
 
-            // Construire le message
+            // Construire le message LEAVE
             Message message = Message.builder()
                     .type(WsChatMessageType.LEAVE)
                     .sender(user)
@@ -50,11 +53,8 @@ public class WsEventListener {
                     .content("Utilisateur déconnecté")
                     .build();
 
-            // Envoyer le message à tous
+            // Envoyer le message LEAVE à tous
             messageSendingOperations.convertAndSend("/topic/public", message);
-
-            // Sauvegarder dans la base
-            messageRepository.save(message);
         }
     }
 
@@ -71,6 +71,11 @@ public class WsEventListener {
         }
 
         headerAccessor.getSessionAttributes().put("username", username);
+
+        // Mise à jour des utilisateurs connectés
+        connectedUsersManager.userConnected(username);
+
         log.info("Connexion autorisée pour username: {}", username);
     }
 }
+
