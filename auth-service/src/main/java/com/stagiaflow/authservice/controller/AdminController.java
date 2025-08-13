@@ -1,6 +1,6 @@
 package com.stagiaflow.authservice.controller;
 
-import com.stagiaflow.authservice.entity.Utilisateur;
+import com.stagiaflow.authservice.entity.User;
 import com.stagiaflow.authservice.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +18,7 @@ public class AdminController {
     private final AuthService authService;
 
     @GetMapping("/stagiaires/en-attente")
-    public List<Utilisateur> getStagiairesEnAttente() {
+    public List<User> getStagiairesEnAttente() {
         return new ArrayList<>(authService.getAllDemandes());
     }
 

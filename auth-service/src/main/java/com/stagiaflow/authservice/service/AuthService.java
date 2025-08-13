@@ -2,10 +2,9 @@ package com.stagiaflow.authservice.service;
 
 import com.stagiaflow.authservice.dto.RegisterRequest;
 import com.stagiaflow.authservice.entity.Role;
-import com.stagiaflow.authservice.entity.Utilisateur;
-import com.stagiaflow.authservice.repository.UtilisateurRepository;
+import com.stagiaflow.authservice.entity.User;
+import com.stagiaflow.authservice.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -14,90 +13,80 @@ import java.util.*;
 public class AuthService {
 
     @Autowired
-    private UtilisateurRepository utilisateurRepository;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private UserRepository userRepository;
 
     @Autowired
     private EmailService emailService;
 
-    // Liste en mémoire pour stocker les stagiaires en attente
-    private final Map<Long, Utilisateur> demandesEnAttente = new HashMap<>();
+    // Liste temporaire en mémoire pour stocker les stagiaires en attente
+    private final Map<Long, User> demandesEnAttente = new HashMap<>();
     private long idSequence = 1;
 
-    public Utilisateur temporarySave(RegisterRequest request) {
-        System.out.println("Tentative d'inscription : " + request.getEmail());
-
-        if (utilisateurRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email déjà utilisé !");
+    /** Enregistre temporairement un stagiaire en attente de validation */
+    public User temporarySave(RegisterRequest request) {
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new IllegalStateException("Email déjà utilisé !");
         }
 
-        // Créer l’utilisateur temporaire
-        Utilisateur utilisateur = new Utilisateur();
-        utilisateur.setNom(request.getNom());
-        utilisateur.setPrenom(request.getPrenom());
-        utilisateur.setEmail(request.getEmail());
-        utilisateur.setMot_de_passe(passwordEncoder.encode(request.getMot_de_passe()));
-        utilisateur.setRole(Role.STAGIAIRE);
-        utilisateur.setValide(false);
+        User user = new User();
+        user.setLastName(request.getNom());
+        user.setFirstName(request.getPrenom());
+        user.setEmail(request.getEmail());
+        user.setPassword(request.getMot_de_passe()); // mot de passe en clair
+        user.setRole(Role.STAGIAIRE);
+        user.setValide(false);
 
-        // Générer un ID temporaire
         long tempId = idSequence++;
-        utilisateur.setId(tempId);
-        demandesEnAttente.put(tempId, utilisateur);
+        user.setId(tempId);  // ID temporaire pour la validation admin
+        demandesEnAttente.put(tempId, user);
 
-        // Envoi email admin
-        emailService.sendValidationEmailToAdmin(utilisateur);
-
-        return utilisateur;
+        emailService.sendValidationEmailToAdmin(user);
+        return user;
     }
 
+    /** Valide un utilisateur stagiaire et l'enregistre définitivement */
     public void validerUtilisateur(Long utilisateurId) {
-        Utilisateur utilisateur = demandesEnAttente.get(utilisateurId);
-        if (utilisateur == null) {
-            throw new RuntimeException("Demande non trouvée.");
-        }
+        User user = demandesEnAttente.get(utilisateurId);
+        if (user == null) throw new IllegalStateException("Demande non trouvée.");
 
-        utilisateur.setValide(true);
-        utilisateurRepository.save(utilisateur); //+bd
+        user.setValide(true);
+        userRepository.save(user); // Sauvegarde en base
         demandesEnAttente.remove(utilisateurId);
 
-        emailService.sendConfirmationToStagiaire(utilisateur.getEmail(), true);
-        System.out.println("Utilisateur validé : " + utilisateur.getEmail());
+        emailService.sendConfirmationToStagiaire(user.getEmail(), true);
     }
 
+    /** Refuse un stagiaire et supprime sa demande */
     public void refuserUtilisateur(Long utilisateurId) {
-        Utilisateur utilisateur = demandesEnAttente.remove(utilisateurId);
-        if (utilisateur == null) {
-            throw new RuntimeException("Demande non trouvée ou déjà traitée.");
-        }
+        User user = demandesEnAttente.remove(utilisateurId);
+        if (user == null) throw new IllegalStateException("Demande non trouvée ou déjà traitée.");
 
-        emailService.sendConfirmationToStagiaire(utilisateur.getEmail(), false);
-        System.out.println(" Utilisateur refusé et non enregistré : " + utilisateur.getEmail());
+        emailService.sendConfirmationToStagiaire(user.getEmail(), false);
     }
 
-    public String login(String email, String motDePasse) {
-        Utilisateur utilisateur = utilisateurRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+    /** Connexion utilisateur classique */
+    public User login(String email, String motDePasse) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalStateException("Utilisateur non trouvé"));
 
-        if (!utilisateur.isValide() && utilisateur.getRole() == Role.STAGIAIRE) {
-            throw new RuntimeException("Votre compte stagiaire est en attente de validation.");
+        if (!user.isValide() && user.getRole() == Role.STAGIAIRE) {
+            throw new IllegalStateException("Votre compte stagiaire est en attente de validation.");
         }
 
-        if (!passwordEncoder.matches(motDePasse, utilisateur.getMot_de_passe())) {
-            throw new RuntimeException("Mot de passe incorrect.");
+        if (!user.getPassword().equals(motDePasse)) {
+            throw new IllegalStateException("Mot de passe incorrect.");
         }
 
-        return "Connexion réussie ! Bienvenue " + utilisateur.getNom() + " " + utilisateur.getPrenom();
+        user.setPassword(null); // cache le mot de passe avant de renvoyer
+        return user;
     }
 
-    // Pour accès dans AdminController
-    public Utilisateur getDemandeTemporaire(Long id) {
+    // Méthodes utilitaires pour l'admin
+    public User getDemandeTemporaire(Long id) {
         return demandesEnAttente.get(id);
     }
 
-    public Collection<Utilisateur> getAllDemandes() {
+    public Collection<User> getAllDemandes() {
         return demandesEnAttente.values();
     }
 }

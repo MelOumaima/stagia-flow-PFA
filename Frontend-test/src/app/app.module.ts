@@ -43,6 +43,7 @@ import { DiscussionComponent } from './discussion/discussion.component';
 import { AuthService } from './services/auth.service';
 import { MessageService } from './services/message.service';
 import { WebsocketService } from './services/websocket.service';
+import { RegisterComponent } from './register/register.component';
 
 @NgModule({
   declarations: [
@@ -56,7 +57,8 @@ import { WebsocketService } from './services/websocket.service';
     LoginComponent,
     AjouterProjetComponentComponent,
     ProjetDetailComponent,
-    DiscussionComponent
+    DiscussionComponent,
+    RegisterComponent
   ],
   imports: [
     BrowserModule,

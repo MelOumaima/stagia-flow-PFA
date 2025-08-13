@@ -10,9 +10,11 @@ import { EncadrantComponent } from './encadrant/encadrant.component'
 import { AjouterProjetComponentComponent } from './ajouter-projet-component/ajouter-projet-component.component'
 import { ProjetDetailComponent } from './projet-detail/projet-detail.component'
 import { DiscussionComponent } from './discussion/discussion.component';
+import { RegisterComponent } from './register/register.component';
 
 const routes: Routes = [
-  { path: '', component: LoginComponent },
+  { path: '', component: RegisterComponent },
+  { path: 'login', component: RegisterComponent },
   { path: 'encadrant', component: EncadrantComponent, children: [
       { path: 'accueil', component: AccueilComponentComponent },
       { path: 'projets', component: ProjetsComponentComponent },

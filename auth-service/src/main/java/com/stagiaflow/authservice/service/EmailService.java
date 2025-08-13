@@ -1,6 +1,6 @@
 package com.stagiaflow.authservice.service;
 
-import com.stagiaflow.authservice.entity.Utilisateur;
+import com.stagiaflow.authservice.entity.User;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -29,7 +29,7 @@ public class EmailService {
     }
 
     // Méthode pour envoyer un email HTML à l'admin avec les boutons valider/refuser
-    public void sendValidationEmailToAdmin(Utilisateur stagiaire) {
+    public void sendValidationEmailToAdmin(User stagiaire) {
         String to = "essaididounia4@gmail.com"; // Email de l'admin
         String subject = "Nouvelle demande d'inscription d'un stagiaire";
 
@@ -43,8 +43,8 @@ public class EmailService {
 
         // Contenu HTML avec boutons
         String content = "<h3>Nouvelle demande d'inscription</h3>"
-                + "<p><strong>Nom :</strong> " + stagiaire.getNom() + "</p>"
-                + "<p><strong>Prénom :</strong> " + stagiaire.getPrenom() + "</p>"
+                + "<p><strong>Nom :</strong> " + stagiaire.getLastName() + "</p>"
+                + "<p><strong>Prénom :</strong> " + stagiaire.getFirstName() + "</p>"
                 + "<p><strong>Email :</strong> " + stagiaire.getEmail() + "</p>"
                 + "<br/>"
                 + "<a href=\"" + validateUrl + "\" style=\"padding: 10px 20px; background-color: green; color: white; text-decoration: none;\">Valider</a>&nbsp;"
