@@ -2,16 +2,18 @@ package com.stagiaflow.authservice.controller;
 
 import com.stagiaflow.authservice.dto.LoginRequest;
 import com.stagiaflow.authservice.dto.RegisterRequest;
-import com.stagiaflow.authservice.entity.Utilisateur;
+import com.stagiaflow.authservice.entity.User;
 import com.stagiaflow.authservice.entity.Role;
 import com.stagiaflow.authservice.service.AuthService;
+import com.stagiaflow.authservice.service.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import com.stagiaflow.authservice.service.EmailService;
 
 @RestController
 @RequestMapping("/api/auth")
+@CrossOrigin(origins = "http://localhost:4200") // ✅ Autorise Angular
 public class AuthController {
 
     @Autowired
@@ -22,27 +24,30 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
-        Utilisateur savedUser = authService.temporarySave(request); // enregistrer en mémoire ou créer l’objet
-        if (savedUser.getRole() == Role.STAGIAIRE) {
-            emailService.sendValidationEmailToAdmin(savedUser);
+        User savedUser = authService.temporarySave(request);
+        if (savedUser.getRole() == Role.STAGIAIRE | savedUser.getRole() == Role.ENCADRANT | savedUser.getRole() == Role.ADMIN) {
             return ResponseEntity.ok("Votre inscription est en attente de validation par l'administrateur.");
         }
         return ResponseEntity.badRequest().body("Seuls les stagiaires passent par validation admin.");
     }
 
-
-    @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
+    @PutMapping("/valider/{id}")
+    public ResponseEntity<?> validerUtilisateur(@PathVariable Long id) {
         try {
-            String message = authService.login(loginRequest.getEmail(), loginRequest.getMot_de_passe());
-            return ResponseEntity.ok(message);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(401).body(e.getMessage());
+            authService.validerUtilisateur(id);
+            return ResponseEntity.ok("Utilisateur validé.");
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
-    @PutMapping("/valider/{id}")
-    public String validerUtilisateur(@PathVariable Long id) {
-        authService.validerUtilisateur(id);
-        return "Utilisateur validé.";
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+        try {
+            User user = authService.login(request.getEmail(), request.getPassword());
+            return ResponseEntity.ok(user);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
+        }
     }
 }

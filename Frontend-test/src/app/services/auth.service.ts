@@ -25,6 +25,7 @@ export class AuthService {
   public roles: string[] = [];
 
   private apiUrl = `${environment.apiUrl}/users`;
+  private apiurl1='http://localhost:8080/api/auth';
 
   constructor(private http: HttpClient, private router: Router) {
     const storedUser = localStorage.getItem('user');
@@ -39,7 +40,7 @@ export class AuthService {
   }
 
   login(email: string, password: string): Observable<User> {
-    return this.http.post<User>(`${this.apiUrl}/login`, { email, password }).pipe(
+    return this.http.post<User>(`${this.apiurl1}/login`, { email, password }).pipe(
       tap(user => {
         this.setUser(user);
       })
