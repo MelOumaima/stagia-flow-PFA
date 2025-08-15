@@ -34,12 +34,26 @@ export class ProjetService {
   }
 
   // Affecter un stagiaire à un projet
-  assignStagiaire(projetId: number, stagiaireId: number): Observable<any> {
-    return this.http.put(`${this.baseUrl}/${projetId}/assign-stagiaire?stagiaireId=${stagiaireId}`, {});
-  }
+   assignStagiaireByEmail(projetId: number, email: string): Observable<any> {
+      return this.http.put(
+        `${this.baseUrl}/${projetId}/assign-stagiaire-by-email`, {}, { params: { email } });
+    }
 
-  ajouterTacheAuProjet(tache: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}/add-tache`, tache);
-  }
+   // === Tâches ===
+     createTache(dto: any): Observable<any> {
+       return this.http.post(`${this.baseUrl}/taches`, dto);
+     }
+
+     listTaches(projetId: number): Observable<any[]> {
+       return this.http.get<any[]>(`${this.baseUrl}/${projetId}/taches`);
+     }
+
+     updateTache(tacheId: number, dto: any): Observable<any> {
+       return this.http.put(`${this.baseUrl}/taches/${tacheId}`, dto);
+     }
+
+     deleteTache(tacheId: number): Observable<any> {
+       return this.http.delete(`${this.baseUrl}/taches/${tacheId}`);
+     }
 
 }
