@@ -1,16 +1,17 @@
 package com.stagiaflow.projectservice.controller;
 
 import com.stagiaflow.projectservice.entities.Projet;
+import com.stagiaflow.projectservice.entities.User;
 import com.stagiaflow.projectservice.services.ProjetService;
+import com.stagiaflow.projectservice.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import com.stagiaflow.projectservice.dto.ProjetDTO;
 
 import java.io.IOException;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -25,6 +26,8 @@ public class ProjetController {
 
     @Autowired
     private ProjetService projetService;
+    @Autowired
+    private UserRepository userRepository;
 
     // Créer un projet avec stagiaire
 //    @PostMapping("/create")
@@ -44,17 +47,20 @@ public class ProjetController {
         String fileName = null;
 
         if (file != null && !file.isEmpty()) {
-            fileName = file.getOriginalFilename();
-            Path uploadPath = Paths.get("uploads"); // le dossier où stocker les fichiers
+            String originalFileName = file.getOriginalFilename();
+            String uniqueFileName = System.currentTimeMillis() + "_" + originalFileName; // évite les doublons
+            Path uploadPath = Paths.get("uploads");
 
             if (!Files.exists(uploadPath)) {
                 Files.createDirectories(uploadPath);
             }
 
-            // Sauvegarde physique du fichier
-            Path filePath = uploadPath.resolve(fileName);
+            Path filePath = uploadPath.resolve(uniqueFileName);
             Files.copy(file.getInputStream(), filePath);
+
+            fileName = uniqueFileName; // on garde le nom unique pour la BD
         }
+
 
         Projet projet = projetService.createProjetAvecFichier(
                 titre, description, dateDebut, dateFin, encadrantId, fileName
@@ -62,6 +68,12 @@ public class ProjetController {
 
         return ResponseEntity.ok(projet);
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ProjetDTO> getProjetById(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(projetService.getProjetDTOById(id));
+    }
+
     // Projets d’un encadrant
     @GetMapping("/encadrant/{encadrantId}")
     public List<Projet> getProjetsByEncadrant(@PathVariable("encadrantId") Long encadrantId) {
@@ -70,16 +82,25 @@ public class ProjetController {
 
 
     // Détail d’un projet
-    @GetMapping("/{id}")
+    /*@GetMapping("/{id}")
     public Projet getProjetById(@PathVariable("id") Long id) {
         return projetService.getProjetById(id);
+    }*/
+
+
+    @GetMapping("/stagiaires/by-email")
+    public ResponseEntity<User> getStagiaireByEmail(@RequestParam("email") String email) {
+        return userRepository.findByEmail(email)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
-    // Affecter un stagiaire à un projet
-    @PutMapping("/{projetId}/assign-stagiaire")
-    public void assignStagiaire(@PathVariable("projetId") Long projetId,
-                                @RequestParam("stagiaireId") Long stagiaireId) {
-        projetService.assignStagiaireToProjet(projetId, stagiaireId);
+
+    @PutMapping("/{projetId}/assign-stagiaire-by-email")
+    public ResponseEntity<Void> assignStagiaireByEmail(@PathVariable("projetId") Long projetId,
+                                                       @RequestParam("email") String email) {
+        projetService.assignStagiaireToProjetByEmail(projetId, email);
+        return ResponseEntity.noContent().build();
     }
 
     // Récupérer tous les projets
@@ -90,19 +111,35 @@ public class ProjetController {
 
 
     @GetMapping("/uploads/{fileName:.+}")
-    public ResponseEntity<byte[]> downloadFile(@PathVariable String fileName) throws IOException {
-        // 🔓 Décode les caractères URL encodés
-        String decodedFileName = URLDecoder.decode(fileName, StandardCharsets.UTF_8);
+    public ResponseEntity<byte[]> downloadFile(@PathVariable("fileName") String fileName) {
+        try {
+            System.out.println("Tentative de téléchargement du fichier : " + fileName);
 
-        Path filePath = Paths.get("uploads").resolve(decodedFileName);
 
-        if (!Files.exists(filePath)) {
-            return ResponseEntity.notFound().build();
+            Path uploadDir = Paths.get("uploads").toAbsolutePath().normalize();
+            Path filePath = uploadDir.resolve(fileName).normalize();
+
+            System.out.println("Chemin complet du fichier : " + filePath);
+
+            if (!Files.exists(filePath)) {
+                System.out.println("Fichier non trouvé !");
+                return ResponseEntity.notFound().build();
+            }
+
+            byte[] fileContent = Files.readAllBytes(filePath);
+            System.out.println("Lecture du fichier réussie, taille : " + fileContent.length + " bytes");
+
+            String encodedFileName = java.net.URLEncoder.encode(fileName, "UTF-8").replaceAll("\\+", "%20");
+
+            return ResponseEntity.ok()
+                    .header("Content-Disposition", "attachment; filename=\"" + encodedFileName + "\"")
+                    .body(fileContent);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).build();
         }
-
-        byte[] fileContent = Files.readAllBytes(filePath);
-        return ResponseEntity.ok()
-                .header("Content-Disposition", "attachment; filename=\"" + decodedFileName + "\"")
-                .body(fileContent);
     }
+
+
 }

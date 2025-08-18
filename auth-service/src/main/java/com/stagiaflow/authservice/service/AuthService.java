@@ -29,15 +29,15 @@ public class AuthService {
         }
 
         User user = new User();
-        user.setLastName(request.getNom());
-        user.setFirstName(request.getPrenom());
+        user.setLastName(request.getLastName());
+        user.setFirstName(request.getFirstName());
         user.setEmail(request.getEmail());
-        user.setPassword(request.getMot_de_passe()); // mot de passe en clair
-        user.setRole(Role.STAGIAIRE);
+        user.setPassword(request.getPassword());
+        user.setRole(request.getRole());
         user.setValide(false);
 
         long tempId = idSequence++;
-        user.setId(tempId);  // ID temporaire pour la validation admin
+        user.setId(tempId);
         demandesEnAttente.put(tempId, user);
 
         emailService.sendValidationEmailToAdmin(user);

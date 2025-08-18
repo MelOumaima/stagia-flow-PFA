@@ -25,7 +25,7 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
         User savedUser = authService.temporarySave(request);
-        if (savedUser.getRole() == Role.STAGIAIRE | savedUser.getRole() == Role.ENCADRANT | savedUser.getRole() == Role.ADMIN) {
+        if (savedUser.getRole() == Role.STAGIAIRE || savedUser.getRole() == Role.ENCADRANT || savedUser.getRole() == Role.ADMIN) {
             return ResponseEntity.ok("Votre inscription est en attente de validation par l'administrateur.");
         }
         return ResponseEntity.badRequest().body("Seuls les stagiaires passent par validation admin.");
