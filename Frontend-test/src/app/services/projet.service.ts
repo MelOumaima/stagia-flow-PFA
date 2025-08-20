@@ -55,5 +55,10 @@ export class ProjetService {
      deleteTache(tacheId: number): Observable<any> {
        return this.http.delete(`${this.baseUrl}/taches/${tacheId}`);
      }
+   // ⚠️ À adapter au nom réel de ton endpoint backend
+     listProjetsByEncadrant(encadrantId: number): Observable<any[]> {
+       // Exemple d’URL : /projets/by-encadrant/{id}
+       return this.http.get<any[]>(`${this.baseUrl}/by-encadrant/${encadrantId}`);
+     }
 
 }

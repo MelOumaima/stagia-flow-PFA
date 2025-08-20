@@ -1,16 +1,21 @@
 package com.stagiaflow.projectservice.controller;
 
+import com.stagiaflow.projectservice.dto.UserProfileDTO;
 import com.stagiaflow.projectservice.entities.LoginRequest;
 import com.stagiaflow.projectservice.entities.User;
+import com.stagiaflow.projectservice.exceptions.ResourceNotFoundException;
+import com.stagiaflow.projectservice.repository.UserRepository;
 import com.stagiaflow.projectservice.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/users")
@@ -19,7 +24,6 @@ public class UserController {
 
     @Autowired
     private UserService userService;
-
     // Tous les stagiaires
     @GetMapping("/stagiaires")
     public List<User> getAllStagiaires() {
@@ -38,12 +42,6 @@ public class UserController {
         return userService.searchUsers(keyword);
     }
 
-    // Détail utilisateur par ID
-    @GetMapping("/{id}")
-    public User getUserById(@PathVariable(name = "id") Long id) {
-        return userService.getUserById(id);
-    }
-
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         User user = userService.findByEmail(request.getEmail());
@@ -58,9 +56,62 @@ public class UserController {
         return ResponseEntity.ok(user);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<User> getUserById(@PathVariable("id") Long id) {
+        return userService.findById(id)
+                .map(u -> {
+                    u.setPassword(null);
+                    return ResponseEntity.ok(u);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
 
 
 
+    @PutMapping("/{id}")
+    public ResponseEntity<User> updateProfile(@PathVariable("id") Long id,
+                                              @RequestBody UserProfileDTO dto) {
+        User u = userService.updateProfile(id, dto);
+        u.setPassword(null);
+        return ResponseEntity.ok(u);
+    }
 
+    @PutMapping(
+            value = "/{id}/photo",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<Map<String, String>> uploadPhoto(
+            @PathVariable("id") Long id,
+            @RequestParam("file") MultipartFile file
+    ) throws Exception {
+        if (file == null || file.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Fichier requis"));
+        }
+        Map<String, String> out = userService.updatePhoto(id, file);
+        return ResponseEntity.ok(out);
+    }
+
+    @GetMapping("/photos/{fileName:.+}")
+    public ResponseEntity<byte[]> getPhoto(@PathVariable("fileName") String fileName) {
+        try {
+            Path base = Paths.get("uploads/avatars").toAbsolutePath().normalize();
+            Path p = base.resolve(fileName).normalize();
+
+            if (!p.startsWith(base) || !Files.exists(p)) {
+                return ResponseEntity.notFound().build();
+            }
+
+            byte[] bytes = Files.readAllBytes(p);
+            String contentType = Files.probeContentType(p);
+            if (contentType == null) contentType = "application/octet-stream";
+
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_TYPE, contentType)
+                    .body(bytes);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build();
+        }
+    }
 
 }
+

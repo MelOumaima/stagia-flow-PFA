@@ -58,7 +58,7 @@ public class ProjetController {
             Path filePath = uploadPath.resolve(uniqueFileName);
             Files.copy(file.getInputStream(), filePath);
 
-            fileName = uniqueFileName; // on garde le nom unique pour la BD
+            fileName = uniqueFileName;
         }
 
 
