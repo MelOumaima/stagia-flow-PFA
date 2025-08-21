@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { ProjetService } from '../services/projet.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
@@ -13,9 +13,11 @@ export class ProjetDetailComponent implements OnInit {
 
   projet: any;
   projetId!: number;
+  taches: any[] = [];
 
   stagiaireForm!: FormGroup;
   tacheForm!: FormGroup;
+  editForms: { [id: number]: FormGroup } = {};
 
   tabIndex: number = 0;
 
@@ -31,17 +33,34 @@ export class ProjetDetailComponent implements OnInit {
     if (idParam) {
       this.projetId = +idParam;
       this.chargerProjet();
+      this.chargerTaches();
     }
 
-    this.stagiaireForm = this.fb.group({
-      stagiaireId: ['', Validators.required]
-    });
+     this.stagiaireForm = this.fb.group({
+         email: ['', [Validators.required, Validators.email]]
+       });
 
     this.tacheForm = this.fb.group({
       titre: ['', Validators.required],
-      description: ['', Validators.required],
-      statut: ['EN_ATTENTE', Validators.required]
+      deadline: ['', [Validators.required, this.minDateTodayValidator()]],
+      etat: ['A_FAIRE', Validators.required],
+      stagiaireEmail: [null]
     });
+
+  }
+
+private toISODate(d: any): string | null {
+    if (!d) return null;
+    const date = typeof d === 'string' ? new Date(d) : (d as Date);
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+
+  encode(name: string): string {
+    return encodeURIComponent(name ?? '');
   }
 
   chargerProjet(): void {
@@ -58,40 +77,130 @@ export class ProjetDetailComponent implements OnInit {
 
   affecterStagiaire(): void {
     if (this.stagiaireForm.invalid) return;
+    const email = this.stagiaireForm.value.email;
 
-    const stagiaireId = this.stagiaireForm.value.stagiaireId;
-
-    this.projetService.assignStagiaire(this.projetId, stagiaireId).subscribe({
+    this.projetService.assignStagiaireByEmail(this.projetId, email).subscribe({
       next: () => {
         this.snackBar.open('Stagiaire affecté avec succès', 'Fermer', { duration: 3000 });
         this.stagiaireForm.reset();
         this.chargerProjet();
       },
       error: (err) => {
-        console.error(err);
-        this.snackBar.open('Erreur lors de l\'affectation du stagiaire', 'Fermer', { duration: 4000 });
+        const msg = err?.status === 404
+          ? 'Aucun stagiaire trouvé avec cet email.'
+          : 'Erreur lors de l’affectation du stagiaire';
+        this.snackBar.open(msg, 'Fermer', { duration: 4000 });
       }
     });
-  }
+}
+
+chargerTaches(): void {
+  this.projetService.listTaches(this.projetId).subscribe({
+    next: (list) => {
+      this.taches = list ?? [];
+
+
+      this.taches.forEach(t => {
+        this.editForms[t.id] = this.fb.group({
+          etat: [t.etat, Validators.required],
+          deadline: [t.deadline ? new Date(t.deadline) : '', [Validators.required, this.minDateTodayValidator()]],
+          stagiaireEmail: [t.stagiaireEmail ?? null]
+        });
+      });
+    },
+    error: () => this.snackBar.open('Erreur lors du chargement des tâches', 'Fermer', { duration: 3000 })
+  });
+}
+
 
   ajouterTache(): void {
     if (this.tacheForm.invalid) return;
 
-    const tache = {
+    const dto = {
       ...this.tacheForm.value,
-      projetId: this.projetId
+      projetId: this.projetId,
+      deadline: this.toISODate(this.tacheForm.value.deadline)
     };
 
-    this.projetService.ajouterTacheAuProjet(tache).subscribe({
+    this.projetService.createTache(dto).subscribe({
       next: () => {
-        this.snackBar.open('Tâche ajoutée avec succès', 'Fermer', { duration: 3000 });
-        this.tacheForm.reset({ statut: 'EN_ATTENTE' });
-        this.chargerProjet();
+        this.snackBar.open('Tâche ajoutée', 'Fermer', { duration: 2500 });
+        this.tacheForm.reset({ etat: 'A_FAIRE', stagiaireEmail: null, deadline: '' });
+        this.chargerTaches();
       },
-      error: (err: any) => {
-        console.error(err);
-        this.snackBar.open('Erreur lors de l\'ajout de la tâche', 'Fermer', { duration: 4000 });
-      }
+      error: () => this.snackBar.open('Erreur lors de l’ajout', 'Fermer', { duration: 3500 })
     });
   }
+
+saveTache(t: any): void {
+  const fg = this.editForms[t.id];
+  if (!fg || fg.invalid) return;
+
+  const payload = {
+    etat: fg.value.etat,
+    deadline: this.toISODate(fg.value.deadline),
+    stagiaireEmail: fg.value.stagiaireEmail ?? null
+  };
+
+  this.projetService.updateTache(t.id, payload).subscribe({
+    next: () => {
+      this.snackBar.open('Tâche mise à jour', 'Fermer', { duration: 2000 });
+      this.chargerTaches();
+    },
+    error: () => this.snackBar.open('Erreur de mise à jour', 'Fermer', { duration: 3000 })
+  });
+}
+
+resetTacheForm(t: any): void {
+  const fg = this.editForms[t.id];
+  if (!fg) return;
+  fg.reset({
+    etat: t.etat,
+    deadline: t.deadline ? new Date(t.deadline) : '',
+    stagiaireEmail: t.stagiaireEmail ?? null
+  });
+}
+
+
+  supprimerTache(id: number): void {
+    this.projetService.deleteTache(id).subscribe({
+      next: () => {
+        this.snackBar.open('Tâche supprimée', 'Fermer', { duration: 2000 });
+        this.chargerTaches();
+      },
+      error: () => this.snackBar.open('Erreur suppression', 'Fermer', { duration: 3000 })
+    });
+  }
+// --- Validators ---
+private minDateTodayValidator(): ValidatorFn {
+  return (control: AbstractControl) => {
+    const v = control.value;
+    if (!v) return null;
+    const d = new Date(v);
+    d.setHours(0,0,0,0);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    return d < today ? { minDate: true } : null;
+  };
+}
+
+
+labelEtat(etat: string): string {
+  switch (etat) {
+    case 'A_FAIRE':  return 'À faire';
+    case 'EN_COURS': return 'En cours';
+    case 'TERMINE':  return 'Terminée';
+    default:         return etat ?? '';
+  }
+}
+
+etatClass(etat: string): string {
+  switch (etat) {
+    case 'A_FAIRE':  return 'etat-a-faire';
+    case 'EN_COURS': return 'etat-en-cours';
+    case 'TERMINE':  return 'etat-termine';
+    default:         return '';
+  }
+}
+
 }

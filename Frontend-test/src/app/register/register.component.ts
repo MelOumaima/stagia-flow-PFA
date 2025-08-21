@@ -54,7 +54,17 @@ export class RegisterComponent implements OnInit {
       return;
     }
 
-    this.http.post('http://localhost:8080/api/auth/register', this.registerForm.value).subscribe({
+    const v = this.registerForm.value;
+
+    const payload = {
+      lastName:  v.nom,
+      firstName: v.prenom,
+      email:     v.email,
+      password:  v.mot_de_passe,
+      role:      v.role
+    };
+
+    this.http.post('http://localhost:8080/api/auth/register', payload).subscribe({
       next: () => {
         this.message = '✅ Merci pour votre inscription. Veuillez attendre la validation.';
         this.registerForm.reset();
@@ -68,6 +78,7 @@ export class RegisterComponent implements OnInit {
       }
     });
   }
+
 
   // Connexion
   onLogin() {
