@@ -12,7 +12,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/users")
-@CrossOrigin(origins = "*") // Pour permettre les appels depuis le frontend
+@CrossOrigin(origins = "http://localhost:4200")// Pour permettre les appels depuis le frontend
 public class UserControler {
 
     @Autowired
