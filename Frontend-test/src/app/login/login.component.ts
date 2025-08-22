@@ -40,6 +40,8 @@ login(): void {
         this.router.navigateByUrl('/encadrant');
       } else if (user.role === 'STAGIAIRE') {
         this.router.navigateByUrl('/stagiaire');
+      } else if (user.role === 'ADMIN') {
+        this.router.navigateByUrl('/admin');
       } else {
         this.router.navigateByUrl('/');
       }

@@ -1,0 +1,57 @@
+<p>projet-stagiaire works!</p>
+<div class="container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Mon Projet</mat-card-title>
+    </mat-card-header>
+
+    <mat-divider></mat-divider>
+
+    <mat-card-content>
+
+      <div *ngIf="loading" class="state">
+        Chargement…
+      </div>
+
+      <div *ngIf="error" class="state error">
+        {{ error }}
+      </div>
+
+      <!-- Projet trouvé -->
+      <div *ngIf="!loading && !error && projet" class="projet-wrapper">
+        <mat-card class="projet-card" appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>{{ projet.titre }}</mat-card-title>
+            <mat-card-subtitle>
+              {{ projet.encadrant || 'Encadrant inconnu' }}
+            </mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content>
+            <p>{{ projet.description }}</p>
+            <p><strong>Début :</strong> {{ projet.dateDebut }}</p>
+            <p><strong>Fin :</strong> {{ projet.dateFin }}</p>
+
+            <div *ngIf="projet.file" class="file-row">
+              <button mat-stroked-button (click)="downloadCahier()">
+                Télécharger le cahier des charges
+              </button>
+            </div>
+          </mat-card-content>
+
+          <mat-card-actions align="end">
+            <button mat-raised-button color="primary" (click)="goToDetails()">
+              Voir les détails
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+
+      <!-- Aucun projet affecté -->
+      <div *ngIf="!loading && !error && !projet" class="state empty">
+        Aucun projet ne vous a encore été affecté.
+      </div>
+
+    </mat-card-content>
+  </mat-card>
+</div>

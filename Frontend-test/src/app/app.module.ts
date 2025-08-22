@@ -44,6 +44,8 @@ import { AuthService } from './services/auth.service';
 import { MessageService } from './services/message.service';
 import { WebsocketService } from './services/websocket.service';
 import { RegisterComponent } from './register/register.component';
+import { EspaceStagiaireComponent } from './stagiaire/espace-stagiaire/espace-stagiaire.component';
+import { EspaceAdminComponent } from './admin/espace-admin/espace-admin.component';
 
 @NgModule({
   declarations: [
@@ -58,7 +60,9 @@ import { RegisterComponent } from './register/register.component';
     AjouterProjetComponentComponent,
     ProjetDetailComponent,
     DiscussionComponent,
-    RegisterComponent
+    RegisterComponent,
+    EspaceStagiaireComponent,
+    EspaceAdminComponent
   ],
   imports: [
     BrowserModule,

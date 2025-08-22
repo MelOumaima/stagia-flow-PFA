@@ -11,6 +11,9 @@ import { AjouterProjetComponentComponent } from './ajouter-projet-component/ajou
 import { ProjetDetailComponent } from './projet-detail/projet-detail.component'
 import { DiscussionComponent } from './discussion/discussion.component';
 import { RegisterComponent } from './register/register.component';
+import { EspaceStagiaireComponent } from './stagiaire/espace-stagiaire/espace-stagiaire.component';
+import { EspaceAdminComponent } from './admin/espace-admin/espace-admin.component';
+
 
 const routes: Routes = [
   { path: '', component: RegisterComponent },
@@ -25,7 +28,30 @@ const routes: Routes = [
       { path: 'addProject', component: AjouterProjetComponentComponent},
       { path: 'projets/:id', component: ProjetDetailComponent }
 
-  ] }
+  ] },
+
+  { path: 'stagiaire', component: EspaceStagiaireComponent, children: [
+        { path: 'accueil', component: AccueilComponentComponent },
+        { path: 'projets', component: ProjetsComponentComponent },
+        { path: 'dashboard', component: DashboardComponentComponent },
+        { path: 'settings', component: SettingsComponentComponent },
+        { path: 'chat', component: DiscussionComponent },
+        { path: 'monCompte', component: CompteComponentComponent },
+        { path: 'addProject', component: AjouterProjetComponentComponent},
+        { path: 'projets/:id', component: ProjetDetailComponent }
+
+    ] },
+  { path: 'admin', component: EspaceAdminComponent, children: [
+          { path: 'accueil', component: AccueilComponentComponent },
+          { path: 'projets', component: ProjetsComponentComponent },
+          { path: 'dashboard', component: DashboardComponentComponent },
+          { path: 'settings', component: SettingsComponentComponent },
+          { path: 'chat', component: DiscussionComponent },
+          { path: 'monCompte', component: CompteComponentComponent },
+          { path: 'addProject', component: AjouterProjetComponentComponent},
+          { path: 'projets/:id', component: ProjetDetailComponent }
+
+      ] }
 ];
 
 

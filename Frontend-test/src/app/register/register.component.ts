@@ -102,6 +102,9 @@ export class RegisterComponent implements OnInit {
           case 'STAGIAIRE':
             this.router.navigateByUrl('/stagiaire');
             break;
+          case 'ADMIN':
+            this.router.navigateByUrl('/admin');
+            break;
           default:
             this.router.navigateByUrl('/');
         }

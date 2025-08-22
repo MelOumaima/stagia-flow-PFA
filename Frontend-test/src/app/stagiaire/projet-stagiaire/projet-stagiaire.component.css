@@ -1,0 +1,7 @@
+.container { max-width: 1000px; margin: 16px auto; padding: 0 12px; }
+.projet-wrapper { display: grid; gap: 16px; }
+.projet-card { border-radius: 12px; }
+.state { padding: 12px 4px; color: #666; }
+.state.error { color: #b00020; }
+.state.empty { color: #777; }
+.file-row { margin-top: 8px; }
