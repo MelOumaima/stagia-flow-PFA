@@ -56,4 +56,18 @@ export class UserService {
   getPhotoUrl(fileName: string): string {
     return `${this.api}/photos/${encodeURIComponent(fileName)}`;
   }
+
+ getUsersByRole(role: string) {
+   return this.http.get<any[]>(`${this.api}/role/${role}`);
+ }
+
+ getProjetsEncadres(id: number) {
+   return this.http.get<any[]>(`${this.api}/${id}/projets-encadres`);
+ }
+
+ getProjetStagiaire(id: number) {
+   return this.http.get<any>(`${this.api}/${id}/projet-stagiaire`);
+ }
+
+
 }
