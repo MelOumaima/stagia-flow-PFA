@@ -3,6 +3,24 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
+type StagiaireDTO = {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+};
+
+type ProjetDTO = {
+  id: number;
+  titre: string;
+  description: string;
+  dateDebut: string;
+  dateFin: string;
+  file?: string | null;
+  encadrantNomComplet?: string | null;
+  stagiaires: StagiaireDTO[];
+};
+
 @Injectable({
   providedIn: 'root'
 })
@@ -60,5 +78,20 @@ export class ProjetService {
        // Exemple d’URL : /projets/by-encadrant/{id}
        return this.http.get<any[]>(`${this.baseUrl}/by-encadrant/${encadrantId}`);
      }
+   // Obtenir le projet affecté à un stagiaire
+     //getProjetByStagiaire(stagiaireId: number): Observable<ProjetDTO> {
+     //  return this.http.get<ProjetDTO>(`${this.baseUrl}/stagiaire/${stagiaireId}`);
+    // }
+
+   // ✅ NOUVELLE MÉTHODE: tous les projets d’un stagiaire (tableau)
+     getProjetsByStagiaire(stagiaireId: number): Observable<any[]> {
+       // Adapte l’URL si ton backend diffère (ex: /projets/stagiaire/{id})
+       return this.http.get<any[]>(`${this.baseUrl}/stagiaire/${stagiaireId}`);
+     }
+
+   updateTacheStatut(id: number, nouveauStatut: string) {
+     return this.http.put(`${this.baseUrl}/taches/${id}/statut`, { statut: nouveauStatut });
+   }
+
 
 }

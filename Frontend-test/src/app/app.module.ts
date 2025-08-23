@@ -29,13 +29,13 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatSelectModule } from '@angular/material/select';
 import { MatOptionModule } from '@angular/material/core';
 import { MatTabsModule } from '@angular/material/tabs';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { AccueilComponentComponent } from './accueil-component/accueil-component.component';
 import { ProjetsComponentComponent } from './projets-component/projets-component.component';
 import { DashboardComponentComponent } from './dashboard-component/dashboard-component.component';
 import { SettingsComponentComponent } from './settings-component/settings-component.component';
 import { CompteComponentComponent } from './compte-component/compte-component.component';
-import { LoginComponent } from './login/login.component';
 import { AjouterProjetComponentComponent } from './ajouter-projet-component/ajouter-projet-component.component';
 import { ProjetDetailComponent } from './projet-detail/projet-detail.component';
 import { DiscussionComponent } from './discussion/discussion.component';
@@ -46,6 +46,10 @@ import { WebsocketService } from './services/websocket.service';
 import { RegisterComponent } from './register/register.component';
 import { EspaceStagiaireComponent } from './stagiaire/espace-stagiaire/espace-stagiaire.component';
 import { EspaceAdminComponent } from './admin/espace-admin/espace-admin.component';
+import { ProjetsAdminComponent } from './admin/projets-admin/projets-admin.component';
+import { ProjetsStagiaireComponent } from './stagiaire/projet-stagiaire/projet-stagiaire.component';
+import { ProjetDetailStagiaireComponent } from './stagiaire/projet-detail-stagiaire/projet-detail-stagiaire.component';
+
 
 @NgModule({
   declarations: [
@@ -56,13 +60,15 @@ import { EspaceAdminComponent } from './admin/espace-admin/espace-admin.componen
     DashboardComponentComponent,
     SettingsComponentComponent,
     CompteComponentComponent,
-    LoginComponent,
     AjouterProjetComponentComponent,
     ProjetDetailComponent,
     DiscussionComponent,
     RegisterComponent,
     EspaceStagiaireComponent,
-    EspaceAdminComponent
+    EspaceAdminComponent,
+    ProjetsAdminComponent,
+    ProjetsStagiaireComponent,
+    ProjetDetailStagiaireComponent
   ],
   imports: [
     BrowserModule,
@@ -90,6 +96,8 @@ import { EspaceAdminComponent } from './admin/espace-admin/espace-admin.componen
     MatSelectModule,
     MatOptionModule,
     MatTabsModule,
+    MatProgressSpinnerModule,
+
   ],
   providers: [
     provideAnimationsAsync()

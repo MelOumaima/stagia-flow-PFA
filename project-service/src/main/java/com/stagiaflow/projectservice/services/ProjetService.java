@@ -110,4 +110,13 @@ public class ProjetService {
         return projetRepository.findAll();
     }
 
+    // ProjetService.java
+    public ProjetDTO getProjetByStagiaire(Long stagiaireId) {
+        Projet projet = projetRepository.findFirstByStagiaires_Id(stagiaireId)
+                .orElseThrow(() -> new ResourceNotFoundException("Aucun projet affecté à ce stagiaire"));
+        return getProjetDTOById(projet.getId());
+    }
+
+
+
 }

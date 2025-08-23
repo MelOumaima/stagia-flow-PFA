@@ -2,8 +2,11 @@ package com.stagiaflow.projectservice.controller;
 
 import com.stagiaflow.projectservice.entities.Projet;
 import com.stagiaflow.projectservice.entities.User;
+import com.stagiaflow.projectservice.exceptions.ResourceNotFoundException;
 import com.stagiaflow.projectservice.services.ProjetService;
 import com.stagiaflow.projectservice.repository.UserRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -140,6 +143,18 @@ public class ProjetController {
             return ResponseEntity.status(500).build();
         }
     }
+
+    // ProjetController.java
+    @GetMapping("/stagiaire/{stagiaireId}")
+    public ResponseEntity<ProjetDTO> getProjetByStagiaire(@PathVariable("stagiaireId") Long stagiaireId) {
+        try {
+            return ResponseEntity.ok(projetService.getProjetByStagiaire(stagiaireId));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+
 
 
 }

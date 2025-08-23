@@ -1,15 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { ProjetService } from '../../services/projet.service';
-import { AuthService } from '../../services/auth.service';
+import { ProjetService } from '../../services/projet.service';           // <= remonte d’un cran (../../)
+import { AuthService } from '../../services/auth.service';               // <= remonte d’un cran (../../)
+import { environment } from '../../../environments/environment';         // <= remonte de deux (../../../)
 
 @Component({
-  selector: 'app-projets-stagiaire',
-  templateUrl: './projets-stagiaire.component.html',
-  styleUrls: ['./projets-stagiaire.component.css']
+  selector: 'app-projet-stagiaire',
+  templateUrl: './projet-stagiaire.component.html',
+  styleUrls: ['./projet-stagiaire.component.css']                        // <= tableau et nom correct
 })
-export class ProjetsStagiaireComponent implements OnInit {
-  projet: any | null = null;
+export class ProjetsStagiaireComponent implements OnInit {               // <= garde le S partout
+  projets: any[] = [];
   loading = true;
   error: string | null = null;
 
@@ -21,42 +22,36 @@ export class ProjetsStagiaireComponent implements OnInit {
 
   ngOnInit(): void {
     const stagiaireId = this.authService.getCurrentUserId?.();
-    if (stagiaireId == null) {
+    if (!stagiaireId) {
       this.error = 'Utilisateur non connecté.';
       this.loading = false;
       return;
     }
 
-    // ⚠️ nécessite l’endpoint backend /projets/stagiaire/{id}
-    this.projetService.getProjetByStagiaire(stagiaireId).subscribe({
-      next: (p) => {
-        this.projet = p || null;
+    this.projetService.getProjetsByStagiaire(stagiaireId).subscribe({
+      next: (list: any[]) => {
+        this.projets = Array.isArray(list) ? list : (list ? [list] : []);
         this.loading = false;
       },
-      error: (err) => {
-        // 404 => aucun projet affecté
-        if (err?.status === 404) {
-          this.projet = null;
-          this.loading = false;
-          return;
-        }
-        this.error = 'Erreur lors du chargement du projet.';
-        this.loading = false;
+      error: (err: any) => {
         console.error(err);
+        this.error = 'Erreur lors du chargement des projets.';
+        this.loading = false;
       }
     });
   }
 
-  goToDetails(): void {
-    if (this.projet?.id) {
-      this.router.navigate(['/stagiaire/projets', this.projet.id]);
-    }
+  encadrantLabel(p: any): string {
+    return p?.encadrantNomComplet || p?.encadrant || 'Encadrant inconnu';
   }
 
-  downloadCahier(): void {
-    const file = this.projet?.file;
-    if (!file) return;
-    const url = `http://localhost:8082/api/projets/uploads/${encodeURIComponent(file)}`;
+  goToDetails(p: any) {
+    this.router.navigate(['/projets', p.id]);
+  }
+
+  downloadCahier(p: any) {
+    if (!p?.file) return;
+    const url = `${environment.apiUrl}/projets/uploads/${encodeURIComponent(p.file)}`;
     window.open(url, '_blank');
   }
 }

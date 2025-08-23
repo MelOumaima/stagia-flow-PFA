@@ -110,7 +110,7 @@ export class RegisterComponent implements OnInit {
         }
       },
       error: () => {
-        this.errorMessage = '❌ Email ou mot de passe incorrect.';
+        this.errorMessage = 'Email ou mot de passe incorrect.';
       }
     });
   }

@@ -1,15 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { AuthService } from '../services/auth.service';
 import { UserService } from '../services/user.service';
+import { User } from '../models/user.model'
 
-interface User {
-  id?: number;
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  departement?: string;
-  photo?: string;
-}
+
 
 @Component({
   selector: 'app-encadrant',
