@@ -4,6 +4,7 @@ import { ProjetService } from '../../services/projet.service';
 import { environment } from '../../../environments/environment';
 import { of, forkJoin } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-projet-detail-stagiaire',
@@ -13,6 +14,7 @@ import { catchError, finalize } from 'rxjs/operators';
 export class ProjetDetailStagiaireComponent implements OnInit {
   projet: any = null;
   taches: any[] = [];
+  stagiaireId: number | null = null;; // id du stagiaire connecté
 
   loading = true;
   error: string | null = null;
@@ -22,10 +24,13 @@ export class ProjetDetailStagiaireComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private projetService: ProjetService
+    private projetService: ProjetService,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
+    this.stagiaireId = this.authService.getCurrentUserId();
+
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (!id) {
       this.error = 'Projet introuvable.';
@@ -56,7 +61,7 @@ export class ProjetDetailStagiaireComponent implements OnInit {
     });
   }
 
-  // --------- Helpers d’affichage ---------
+  // --------- Helpers affichage ---------
   encadrantLabel(): string {
     return this.projet?.encadrantNomComplet || this.projet?.encadrant || 'Encadrant inconnu';
   }
@@ -69,13 +74,11 @@ export class ProjetDetailStagiaireComponent implements OnInit {
     return `${this.apiUrl}/projets/uploads/${encodeURIComponent(this.projet?.file)}`;
   }
 
-  // Icône selon statut de la tâche (flexible: 'statut' | 'status' | 'etat')
   taskIcon(t: any): string {
     const raw = (t?.statut ?? t?.status ?? t?.etat ?? '').toString().toLowerCase();
     if (raw.includes('term') || raw === 'done' || raw === 'completed') return 'check_circle';
     if (raw.includes('cours') || raw.includes('progress')) return 'autorenew';
     if (raw.includes('blo') || raw.includes('block')) return 'block';
-    if (raw.includes('a faire') || raw.includes('todo')) return 'radio_button_unchecked';
     return 'radio_button_unchecked';
   }
 
@@ -100,34 +103,23 @@ export class ProjetDetailStagiaireComponent implements OnInit {
   }
 
   taskAssignee(t: any): string | null {
-    return t?.assigneA || t?.assignTo || t?.owner || null;
+    return t?.assigneANom || t?.assigneA || t?.assignTo || t?.owner || null;
   }
 
-tachesFiltrees(): any[] {
-  return this.taches.filter(t => t.etat === 'EN_COURS');
-}
+  // Vérifie si la tâche est modifiable par le stagiaire connecté
+  peutModifier(t: any): boolean {
+    return t.stagiaireId === this.stagiaireId;
+  }
 
-marquerRealise(t: any) {
-  this.projetService.updateTacheStatut(t.id, 'TERMINE').subscribe({
-    next: (updated) => {
-      t.etat = 'TERMINE'; // mettre à jour localement
-    },
-    error: (err) => {
-      console.error(err);
-      alert("Erreur lors de la mise à jour du statut.");
-    }
-  });
-}
-changerEtat(t: any, nouvelEtat: string) {
-  this.projetService.updateTacheStatut(t.id, nouvelEtat).subscribe({
-    next: () => {
-      t.etat = nouvelEtat; // update local
-    },
-    error: (err) => {
-      console.error(err);
-      alert("Erreur lors de la mise à jour de l'état.");
-    }
-  });
-}
-
+  changerEtat(t: any, nouvelEtat: string) {
+    this.projetService.updateTacheStatut(t.id, nouvelEtat).subscribe({
+      next: () => {
+        t.etat = nouvelEtat;
+      },
+      error: (err) => {
+        console.error(err);
+        alert("Erreur lors de la mise à jour de l'état.");
+      }
+    });
+  }
 }

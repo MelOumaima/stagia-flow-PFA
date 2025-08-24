@@ -78,23 +78,22 @@ export class ProjetService {
        // Exemple d’URL : /projets/by-encadrant/{id}
        return this.http.get<any[]>(`${this.baseUrl}/by-encadrant/${encadrantId}`);
      }
-   // Obtenir le projet affecté à un stagiaire
-     //getProjetByStagiaire(stagiaireId: number): Observable<ProjetDTO> {
-     //  return this.http.get<ProjetDTO>(`${this.baseUrl}/stagiaire/${stagiaireId}`);
-    // }
 
-   // ✅ NOUVELLE MÉTHODE: tous les projets d’un stagiaire (tableau)
-     getProjetsByStagiaire(stagiaireId: number): Observable<any[]> {
-       // Adapte l’URL si ton backend diffère (ex: /projets/stagiaire/{id})
-       return this.http.get<any[]>(`${this.baseUrl}/stagiaire/${stagiaireId}`);
+     getProjetByStagiaire(stagiaireId: number): Observable<any> {
+       return this.http.get<any>(`${this.baseUrl}/stagiaire/${stagiaireId}`);
      }
+
 
    updateTacheStatut(id: number, nouveauStatut: string) {
      return this.http.put(`${this.baseUrl}/taches/${id}/statut`, { statut: nouveauStatut });
    }
 
-  getStatsForEncadrant(encadrantId: number) {
-    return this.http.get<any>(`${this.baseUrl}/encadrant/${encadrantId}/stats`);
+  getStatsForEncadrant(id: number) {
+    return this.http.get<any>(`${this.baseUrl}/encadrant/${id}/stats`);
+  }
+
+  getGlobalStats() {
+    return this.http.get<any>(`${this.baseUrl}/stats/global`);
   }
 
 

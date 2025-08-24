@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ProjetService } from '../services/projet.service';
 import { AuthService } from '../services/auth.service';
-import { Chart } from 'chart.js';
+import { Chart } from 'chart.js/auto';
 
 @Component({
   selector: 'app-dashboard-component',
@@ -13,6 +13,9 @@ export class DashboardComponentComponent implements OnInit {
   loading = true;
   error: string | null = null;
   objectKeys = Object.keys;
+
+  totalTasks = 0;
+  avgCompletion = 0;
 
   constructor(
     private projetService: ProjetService,
@@ -31,9 +34,10 @@ export class DashboardComponentComponent implements OnInit {
     this.projetService.getStatsForEncadrant(encadrantId).subscribe({
       next: (data: any) => {
         this.stats = data;
+        this.calculateGlobalStats();
         this.loading = false;
 
-        // Génération d’un donut par projet
+        // Génération des donuts
         setTimeout(() => {
           for (let project of Object.keys(this.stats)) {
             const s = this.stats[project];
@@ -61,5 +65,18 @@ export class DashboardComponentComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  private calculateGlobalStats(): void {
+    let totalTermine = 0;
+    let total = 0;
+
+    for (let project of Object.keys(this.stats)) {
+      total += this.stats[project].total;
+      totalTermine += this.stats[project].termine;
+    }
+
+    this.totalTasks = total;
+    this.avgCompletion = total > 0 ? (totalTermine / total) * 100 : 0;
   }
 }

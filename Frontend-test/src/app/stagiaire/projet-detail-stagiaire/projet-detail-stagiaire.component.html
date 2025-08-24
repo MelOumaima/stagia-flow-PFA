@@ -31,6 +31,7 @@
       </mat-card-content>
     </mat-card>
 
+    <!-- Liste des tâches -->
     <mat-card class="mt-3">
       <mat-card-header>
         <mat-card-title>
@@ -52,32 +53,33 @@
 
             <mat-card-content>
               <p class="task-desc">{{ taskDesc(t) }}</p>
-
-              <p class="task-meta">
-                📅 <strong>Échéance :</strong> {{ taskDueDate(t) || 'Non définie' }}
-              </p>
-              <p class="task-meta" *ngIf="taskAssignee(t)">
-                👤 <strong>Assigné à :</strong> {{ taskAssignee(t) }}
-              </p>
-              <p class="task-meta">
-                📌 <strong>État :</strong> {{ t.etat || t.status || t.statut || 'Inconnu' }}
-              </p>
+              <p class="task-meta">📅 <strong>Échéance :</strong> {{ taskDueDate(t) || 'Non définie' }}</p>
+              <p class="task-meta" *ngIf="taskAssignee(t)">👤 <strong>Assigné à :</strong> {{ taskAssignee(t) }}</p>
             </mat-card-content>
 
             <mat-card-actions align="end">
-              <mat-form-field appearance="outline" class="etat-select">
-                <mat-label>État</mat-label>
-                <mat-select [value]="t.etat" (selectionChange)="changerEtat(t, $event.value)">
-                  <mat-option value="A_FAIRE">À faire</mat-option>
-                  <mat-option value="EN_COURS">En cours</mat-option>
-                  <mat-option value="TERMINE">Terminé</mat-option>
-                  <mat-option value="BLOQUE">Bloqué</mat-option>
-                </mat-select>
-              </mat-form-field>
+              <ng-container *ngIf="peutModifier(t); else readonlyEtat">
+                <mat-form-field appearance="outline" class="etat-select">
+                  <mat-label>État</mat-label>
+                  <mat-select [value]="t.etat" (selectionChange)="changerEtat(t, $event.value)">
+                    <mat-option value="A_FAIRE">À faire</mat-option>
+                    <mat-option value="EN_COURS">En cours</mat-option>
+                    <mat-option value="TERMINE">Terminé</mat-option>
+                    <mat-option value="BLOQUE">Bloqué</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </ng-container>
+
+              <!-- Affichage lecture seule -->
+              <ng-template #readonlyEtat>
+                <p class="task-meta">
+                  📌 <strong>État :</strong> {{ t.etat }}
+                </p>
+              </ng-template>
             </mat-card-actions>
 
-          </mat-card>
 
+          </mat-card>
         </div>
       </div>
 

@@ -28,7 +28,7 @@ export class ProjetsStagiaireComponent implements OnInit {               // <= g
       return;
     }
 
-    this.projetService.getProjetsByStagiaire(stagiaireId).subscribe({
+    this.projetService.getProjetByStagiaire(stagiaireId).subscribe({
       next: (list: any[]) => {
         this.projets = Array.isArray(list) ? list : (list ? [list] : []);
         this.loading = false;

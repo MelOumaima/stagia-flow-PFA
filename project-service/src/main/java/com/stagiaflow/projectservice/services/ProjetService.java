@@ -153,6 +153,33 @@ public class ProjetService {
     }
 
 
+    public Map<String, Map<String, Long>> getGlobalStats() {
+        List<Projet> projets = projetRepository.findAll();
+        Map<String, Map<String, Long>> stats = new HashMap<>();
+
+        for (Projet projet : projets) {
+            List<Tache> taches = tacheRepository.findByProjetId(projet.getId());
+
+            long aFaire = taches.stream().filter(t -> t.getEtat() == EtatTache.A_FAIRE).count();
+            long enCours = taches.stream().filter(t -> t.getEtat() == EtatTache.EN_COURS).count();
+            long termine = taches.stream().filter(t -> t.getEtat() == EtatTache.TERMINE).count();
+            long bloque = taches.stream().filter(t -> t.getEtat() == EtatTache.BLOQUE).count();
+
+            Map<String, Long> projetStats = new HashMap<>();
+            projetStats.put("total", (long) taches.size());
+            projetStats.put("aFaire", aFaire);
+            projetStats.put("enCours", enCours);
+            projetStats.put("termine", termine);
+            projetStats.put("bloque", bloque);
+
+            stats.put(projet.getTitre(), projetStats);
+        }
+
+        return stats;
+    }
+
+
+
 
 
 

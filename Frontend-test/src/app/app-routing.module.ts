@@ -16,6 +16,9 @@ import { ProjetsStagiaireComponent } from './stagiaire/projet-stagiaire/projet-s
 import { ProjetDetailStagiaireComponent } from './stagiaire/projet-detail-stagiaire/projet-detail-stagiaire.component';
 import { ProjetsAdminComponent } from './admin/projets-admin/projets-admin.component';
 import { ProjetDetailAdminComponent } from './admin/projet-detail-admin/projet-detail-admin.component';
+import { DashboardAdminComponent } from './admin/dashboard-admin/dashboard-admin.component';
+import { DashboardStagiaireComponent } from './stagiaire/dashboard-stagiaire/dashboard-stagiaire.component';
+
 
 const routes: Routes = [
   { path: '', component: RegisterComponent },
@@ -35,7 +38,7 @@ const routes: Routes = [
   { path: 'stagiaire', component: EspaceStagiaireComponent, children: [
         { path: 'accueil', component: AccueilComponentComponent },
         { path: 'projets', component: ProjetsStagiaireComponent },
-        { path: 'dashboard', component: DashboardComponentComponent },
+        { path: 'dashboard', component: DashboardStagiaireComponent },
         { path: 'settings', component: SettingsComponentComponent },
         { path: 'chat', component: DiscussionComponent },
         { path: 'monCompte', component: CompteComponentComponent },
@@ -46,7 +49,7 @@ const routes: Routes = [
   { path: 'admin', component: EspaceAdminComponent, children: [
           { path: 'accueil', component: AccueilComponentComponent },
           { path: 'projets', component: ProjetsAdminComponent  },
-          { path: 'dashboard', component: DashboardComponentComponent },
+          { path: 'dashboard', component: DashboardAdminComponent },
           { path: 'settings', component: SettingsComponentComponent },
           { path: 'chat', component: DiscussionComponent },
           { path: 'monCompte', component: CompteComponentComponent },

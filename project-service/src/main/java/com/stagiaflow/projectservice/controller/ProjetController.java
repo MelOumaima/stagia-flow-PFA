@@ -157,11 +157,20 @@ public class ProjetController {
         }
     }
 
+
     // ProjetController.java
     @GetMapping("/encadrant/{id}/stats")
     public ResponseEntity<Map<String, Object>> getStatsParProjetPourEncadrant(@PathVariable("id") Long id) {
         return ResponseEntity.ok(projetService.getStatsParProjetPourEncadrant(id));
     }
+
+
+    @GetMapping("/stats/global")
+    public ResponseEntity<Map<String, Map<String, Long>>> getGlobalStats() {
+        return ResponseEntity.ok(projetService.getGlobalStats());
+    }
+
+
 
 
 

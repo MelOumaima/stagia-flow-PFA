@@ -30,7 +30,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatOptionModule } from '@angular/material/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { AccueilComponentComponent } from './accueil-component/accueil-component.component';
 import { ProjetsComponentComponent } from './projets-component/projets-component.component';
 import { DashboardComponentComponent } from './dashboard-component/dashboard-component.component';
@@ -50,6 +50,8 @@ import { ProjetsAdminComponent } from './admin/projets-admin/projets-admin.compo
 import { ProjetsStagiaireComponent } from './stagiaire/projet-stagiaire/projet-stagiaire.component';
 import { ProjetDetailStagiaireComponent } from './stagiaire/projet-detail-stagiaire/projet-detail-stagiaire.component';
 import { ProjetDetailAdminComponent } from './admin/projet-detail-admin/projet-detail-admin.component';
+import { DashboardAdminComponent } from './admin/dashboard-admin/dashboard-admin.component';
+import { DashboardStagiaireComponent } from './stagiaire/dashboard-stagiaire/dashboard-stagiaire.component';
 
 
 @NgModule({
@@ -70,7 +72,9 @@ import { ProjetDetailAdminComponent } from './admin/projet-detail-admin/projet-d
     ProjetsAdminComponent,
     ProjetsStagiaireComponent,
     ProjetDetailStagiaireComponent,
-    ProjetDetailAdminComponent
+    ProjetDetailAdminComponent,
+    DashboardAdminComponent,
+    DashboardStagiaireComponent
   ],
   imports: [
     BrowserModule,
@@ -99,6 +103,7 @@ import { ProjetDetailAdminComponent } from './admin/projet-detail-admin/projet-d
     MatOptionModule,
     MatTabsModule,
     MatProgressSpinnerModule,
+    MatProgressBarModule
 
   ],
   providers: [
