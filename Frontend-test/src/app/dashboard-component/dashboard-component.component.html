@@ -1,13 +1,38 @@
-<div class="container">
-  <mat-card>
-    <mat-card-header>
-      <mat-card-title>
-        dashboard
-      </mat-card-title>
-    </mat-card-header>
-    <mat-divider></mat-divider>
-    <mat-card-content>
-      DD
-    </mat-card-content>
-  </mat-card>
+<div class="container" *ngIf="!loading; else loadingTpl">
+  <ng-container *ngIf="!error; else errorTpl">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>📊 Tableau de bord - Mes projets</mat-card-title>
+      </mat-card-header>
+      <mat-divider></mat-divider>
+
+      <mat-card-content>
+        <div class="projects-grid">
+          <div *ngFor="let project of objectKeys(stats)" class="project-stat-card">
+            <h3 class="project-title">{{ project }}</h3>
+
+            <!-- Stats résumé -->
+            <div class="stats-circle">
+              <p><strong>Total</strong> {{ stats[project].total }}</p>
+              <p class="etat a-faire">À faire: {{ stats[project].aFaire }}</p>
+              <p class="etat en-cours">En cours: {{ stats[project].enCours }}</p>
+              <p class="etat termine">Terminé: {{ stats[project].termine }}</p>
+              <p class="etat bloque">Bloqué: {{ stats[project].bloque }}</p>
+            </div>
+
+            <!-- Graphique donut -->
+            <canvas id="chart-{{ project }}"></canvas>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </ng-container>
 </div>
+
+<ng-template #loadingTpl>
+  <mat-spinner></mat-spinner>
+</ng-template>
+
+<ng-template #errorTpl>
+  <p>{{ error }}</p>
+</ng-template>

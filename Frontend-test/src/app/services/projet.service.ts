@@ -93,5 +93,11 @@ export class ProjetService {
      return this.http.put(`${this.baseUrl}/taches/${id}/statut`, { statut: nouveauStatut });
    }
 
+  getStatsForEncadrant(encadrantId: number) {
+    return this.http.get<any>(`${this.baseUrl}/encadrant/${encadrantId}/stats`);
+  }
+
+
+
 
 }

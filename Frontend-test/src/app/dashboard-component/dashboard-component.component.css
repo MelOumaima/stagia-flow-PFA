@@ -1,0 +1,43 @@
+.container {
+  max-width: 1100px;
+  margin: 20px auto;
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.project-stat-card {
+  background: #fff;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+.project-title {
+  font-size: 18px;
+  margin-bottom: 12px;
+  color: #1565c0;
+}
+
+.stats-circle {
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+.etat {
+  margin: 3px 0;
+}
+
+.a-faire { color: #757575; }
+.en-cours { color: #1565c0; }
+.termine { color: #2e7d32; }
+.bloque { color: #ef6c00; }
+
+canvas {
+  max-width: 250px;
+  margin: 0 auto;
+}

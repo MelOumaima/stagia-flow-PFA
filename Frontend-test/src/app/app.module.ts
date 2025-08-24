@@ -49,6 +49,7 @@ import { EspaceAdminComponent } from './admin/espace-admin/espace-admin.componen
 import { ProjetsAdminComponent } from './admin/projets-admin/projets-admin.component';
 import { ProjetsStagiaireComponent } from './stagiaire/projet-stagiaire/projet-stagiaire.component';
 import { ProjetDetailStagiaireComponent } from './stagiaire/projet-detail-stagiaire/projet-detail-stagiaire.component';
+import { ProjetDetailAdminComponent } from './admin/projet-detail-admin/projet-detail-admin.component';
 
 
 @NgModule({
@@ -68,7 +69,8 @@ import { ProjetDetailStagiaireComponent } from './stagiaire/projet-detail-stagia
     EspaceAdminComponent,
     ProjetsAdminComponent,
     ProjetsStagiaireComponent,
-    ProjetDetailStagiaireComponent
+    ProjetDetailStagiaireComponent,
+    ProjetDetailAdminComponent
   ],
   imports: [
     BrowserModule,

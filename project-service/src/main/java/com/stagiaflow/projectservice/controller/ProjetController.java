@@ -1,5 +1,6 @@
 package com.stagiaflow.projectservice.controller;
 
+import com.stagiaflow.projectservice.entities.EtatTache;
 import com.stagiaflow.projectservice.entities.Projet;
 import com.stagiaflow.projectservice.entities.User;
 import com.stagiaflow.projectservice.exceptions.ResourceNotFoundException;
@@ -19,7 +20,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 @RestController
@@ -153,6 +156,16 @@ public class ProjetController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    // ProjetController.java
+    @GetMapping("/encadrant/{id}/stats")
+    public ResponseEntity<Map<String, Object>> getStatsParProjetPourEncadrant(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(projetService.getStatsParProjetPourEncadrant(id));
+    }
+
+
+
+
 
 
 
