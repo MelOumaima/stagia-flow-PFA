@@ -190,6 +190,7 @@ labelEtat(etat: string): string {
     case 'A_FAIRE':  return 'À faire';
     case 'EN_COURS': return 'En cours';
     case 'TERMINE':  return 'Terminée';
+    case 'BLOQUE': return 'Bloqué';
     default:         return etat ?? '';
   }
 }
@@ -199,6 +200,7 @@ etatClass(etat: string): string {
     case 'A_FAIRE':  return 'etat-a-faire';
     case 'EN_COURS': return 'etat-en-cours';
     case 'TERMINE':  return 'etat-termine';
+    case 'BLOQUE': return 'etat-bloque';
     default:         return '';
   }
 }

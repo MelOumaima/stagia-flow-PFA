@@ -64,11 +64,18 @@
               </p>
             </mat-card-content>
 
-            <mat-card-actions align="end" *ngIf="t.etat === 'EN_COURS'">
-              <button mat-raised-button color="primary" (click)="marquerRealise(t)">
-                ✅ Marquer comme réalisé
-              </button>
+            <mat-card-actions align="end">
+              <mat-form-field appearance="outline" class="etat-select">
+                <mat-label>État</mat-label>
+                <mat-select [value]="t.etat" (selectionChange)="changerEtat(t, $event.value)">
+                  <mat-option value="A_FAIRE">À faire</mat-option>
+                  <mat-option value="EN_COURS">En cours</mat-option>
+                  <mat-option value="TERMINE">Terminé</mat-option>
+                  <mat-option value="BLOQUE">Bloqué</mat-option>
+                </mat-select>
+              </mat-form-field>
             </mat-card-actions>
+
           </mat-card>
 
         </div>

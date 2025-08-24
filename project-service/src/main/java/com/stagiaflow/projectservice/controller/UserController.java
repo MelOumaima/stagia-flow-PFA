@@ -2,6 +2,8 @@ package com.stagiaflow.projectservice.controller;
 
 import com.stagiaflow.projectservice.dto.UserProfileDTO;
 import com.stagiaflow.projectservice.entities.LoginRequest;
+import com.stagiaflow.projectservice.entities.Projet;
+import com.stagiaflow.projectservice.entities.Role;
 import com.stagiaflow.projectservice.entities.User;
 import com.stagiaflow.projectservice.exceptions.ResourceNotFoundException;
 import com.stagiaflow.projectservice.repository.UserRepository;
@@ -24,6 +26,8 @@ public class UserController {
 
     @Autowired
     private UserService userService;
+    @Autowired
+    private UserRepository userRepository;
     // Tous les stagiaires
     @GetMapping("/stagiaires")
     public List<User> getAllStagiaires() {
@@ -111,6 +115,23 @@ public class UserController {
         } catch (Exception e) {
             return ResponseEntity.status(500).build();
         }
+    }
+
+    @GetMapping("/role/{role}")
+    public ResponseEntity<List<User>> getUsersByRole(@PathVariable("role") Role role) {
+        return ResponseEntity.ok(userRepository.findByRole(role));
+    }
+
+    @GetMapping("/{id}/projets-encadres")
+    public ResponseEntity<List<Projet>> getProjetsEncadres(@PathVariable("id") Long id) {
+        User encadrant = userRepository.findById(id).orElseThrow();
+        return ResponseEntity.ok(encadrant.getProjetsEncadres());
+    }
+
+    @GetMapping("/{id}/projet-stagiaire")
+    public ResponseEntity<Projet> getProjetStagiaire(@PathVariable("id") Long id) {
+        User stagiaire = userRepository.findById(id).orElseThrow();
+        return ResponseEntity.ok(stagiaire.getProjet());
     }
 
 

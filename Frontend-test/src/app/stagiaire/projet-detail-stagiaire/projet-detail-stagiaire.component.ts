@@ -118,5 +118,16 @@ marquerRealise(t: any) {
     }
   });
 }
+changerEtat(t: any, nouvelEtat: string) {
+  this.projetService.updateTacheStatut(t.id, nouvelEtat).subscribe({
+    next: () => {
+      t.etat = nouvelEtat; // update local
+    },
+    error: (err) => {
+      console.error(err);
+      alert("Erreur lors de la mise à jour de l'état.");
+    }
+  });
+}
 
 }
