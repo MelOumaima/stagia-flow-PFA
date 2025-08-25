@@ -12,6 +12,8 @@
   padding: 16px;
   display: flex;
   flex-direction: column;
+  scrollbar-width: thin;        /* Firefox */
+  scrollbar-color: #1976d2 #e0e0e0;
 }
 
 .search-bar {

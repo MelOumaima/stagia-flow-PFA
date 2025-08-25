@@ -10,6 +10,7 @@ export interface ChatMessage {
   timestamp: string;
   type: string;
   sender: User;
+  receiver?: User; // ✅ devient optionnel
 }
 
 @Injectable({
@@ -29,14 +30,20 @@ export class MessageService {
     );
   }
 
-  sendMessageToBackend(senderEmail: string, content: string, type: string = 'CHAT') {
-    const message = { senderEmail, content, type };
-    return this.http.post(`${this.baseUrl}/send`, message).pipe(
-      catchError(err => {
-        console.error('Erreur lors de l’envoi du message:', err);
-        throw err; // Relancer l'erreur pour la gérer dans le composant
-      })
-    );
+sendMessageToBackend(senderEmail: string, content: string, type: string = 'CHAT', receiverEmail?: string) {
+  const message: any = { senderEmail, content, type };
+  if (receiverEmail) {
+    message.receiverEmail = receiverEmail;
   }
+  return this.http.post(`${this.baseUrl}/send`, message);
+}
+
+
+ getPrivateHistory(senderEmail: string, receiverEmail: string): Observable<ChatMessage[]> {
+  return this.http.get<ChatMessage[]>(
+    `${this.baseUrl}/private?senderEmail=${encodeURIComponent(senderEmail)}&receiverEmail=${encodeURIComponent(receiverEmail)}`
+  );
+}
+
 }
 
