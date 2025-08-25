@@ -19,6 +19,7 @@ import { ProjetDetailAdminComponent } from './admin/projet-detail-admin/projet-d
 import { DashboardAdminComponent } from './admin/dashboard-admin/dashboard-admin.component';
 import { DashboardStagiaireComponent } from './stagiaire/dashboard-stagiaire/dashboard-stagiaire.component';
 import { AcceuilAdminComponent } from './admin/acceuil-admin/acceuil-admin.component';
+import { AccueilStagiaireComponent } from './stagiaire/accueil-stagiaire/accueil-stagiaire.component';
 
 
 const routes: Routes = [
@@ -37,7 +38,7 @@ const routes: Routes = [
   ] },
 
   { path: 'stagiaire', component: EspaceStagiaireComponent, children: [
-        { path: 'accueil', component: AccueilComponentComponent },
+        { path: 'accueil', component: AccueilStagiaireComponent },
         { path: 'projets', component: ProjetsStagiaireComponent },
         { path: 'dashboard', component: DashboardStagiaireComponent },
         { path: 'settings', component: SettingsComponentComponent },

@@ -2,6 +2,7 @@ package com.stagiaflow.projectservice.controller;
 
 import com.stagiaflow.projectservice.entities.EtatTache;
 import com.stagiaflow.projectservice.entities.Projet;
+import com.stagiaflow.projectservice.entities.Role;
 import com.stagiaflow.projectservice.entities.User;
 import com.stagiaflow.projectservice.exceptions.ResourceNotFoundException;
 import com.stagiaflow.projectservice.repository.ProjetRepository;
@@ -163,9 +164,14 @@ public class ProjetController {
 
 
     @GetMapping("/stats/global")
-    public ResponseEntity<Map<String, Map<String, Long>>> getGlobalStats() {
-        return ResponseEntity.ok(projetService.getGlobalStats());
+    public ResponseEntity<Map<String, Long>> getGlobalStats() {
+        Map<String, Long> stats = new HashMap<>();
+        stats.put("projets", projetRepository.count());
+        stats.put("encadrants", userRepository.countByRole(Role.ENCADRANT));
+        stats.put("stagiaires", userRepository.countByRole(Role.STAGIAIRE));
+        return ResponseEntity.ok(stats);
     }
+
 
     @PutMapping("/{id}")
     public ResponseEntity<Projet> updateProjet(
