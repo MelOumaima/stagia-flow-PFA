@@ -1,16 +1,16 @@
 // ✅ RegisterRequest.java
 package com.stagiaflow.authservice.dto;
 
-import com.stagiaflow.authservice.entity.Role;
 import lombok.Data;
 
 @Data
 public class RegisterRequest {
 
-    private String lastName;
-    private String firstName;
+    private String LastName;
+    private String FirstName;
     private String email;
-    private String password;
-    private Role role; //
+    private String Password;
+    private String role; //
+
 
 }
