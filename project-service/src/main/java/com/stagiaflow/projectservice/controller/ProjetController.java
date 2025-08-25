@@ -4,6 +4,7 @@ import com.stagiaflow.projectservice.entities.EtatTache;
 import com.stagiaflow.projectservice.entities.Projet;
 import com.stagiaflow.projectservice.entities.User;
 import com.stagiaflow.projectservice.exceptions.ResourceNotFoundException;
+import com.stagiaflow.projectservice.repository.ProjetRepository;
 import com.stagiaflow.projectservice.services.ProjetService;
 import com.stagiaflow.projectservice.repository.UserRepository;
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,15 +32,11 @@ import java.util.Map;
 public class ProjetController {
 
     @Autowired
+    private ProjetRepository projetRepository;
+    @Autowired
     private ProjetService projetService;
     @Autowired
     private UserRepository userRepository;
-
-    // Créer un projet avec stagiaire
-//    @PostMapping("/create")
-//    public Projet createProjet(@RequestBody Projet projet, @RequestParam(name = "stagiaireId", required = false) Long stagiaireId) {
-//        return projetService.createProjet(projet, stagiaireId);
-//    }
 
     @PostMapping("/create")
     public ResponseEntity<Projet> createProjet(
@@ -158,11 +155,11 @@ public class ProjetController {
     }
 
 
-    // ProjetController.java
     @GetMapping("/encadrant/{id}/stats")
     public ResponseEntity<Map<String, Object>> getStatsParProjetPourEncadrant(@PathVariable("id") Long id) {
         return ResponseEntity.ok(projetService.getStatsParProjetPourEncadrant(id));
     }
+
 
 
     @GetMapping("/stats/global")
@@ -170,7 +167,34 @@ public class ProjetController {
         return ResponseEntity.ok(projetService.getGlobalStats());
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<Projet> updateProjet(
+            @PathVariable("id") Long id,
+            @RequestParam(value = "titre", required = false) String titre,
+            @RequestParam(value = "description", required = false) String description,
+            @RequestParam(value = "dateDebut", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam(value = "dateFin", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin,
+            @RequestParam(value = "file", required = false) MultipartFile file
+    ) throws IOException {
+        Projet updated = projetService.updateProjet(id, titre, description, dateDebut, dateFin, file);
+        return ResponseEntity.ok(updated);
+    }
 
+    @DeleteMapping("/{projetId}/stagiaires/{stagiaireId}")
+    public ResponseEntity<Void> supprimerStagiaire(
+            @PathVariable("projetId") Long projetId,
+            @PathVariable("stagiaireId") Long stagiaireId) {
+
+        projetService.removeStagiaireFromProjet(projetId, stagiaireId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/encadrant/{id}/last5")
+    public List<Projet> getDerniersProjets(@PathVariable Long id) {
+        return projetRepository.findTop5ByEncadrantIdOrderByCreatedAtDesc(id);
+    }
 
 
 

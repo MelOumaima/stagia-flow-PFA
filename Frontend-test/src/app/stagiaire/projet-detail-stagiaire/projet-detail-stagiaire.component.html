@@ -62,7 +62,6 @@
                 <mat-form-field appearance="outline" class="etat-select">
                   <mat-label>État</mat-label>
                   <mat-select [value]="t.etat" (selectionChange)="changerEtat(t, $event.value)">
-                    <mat-option value="A_FAIRE">À faire</mat-option>
                     <mat-option value="EN_COURS">En cours</mat-option>
                     <mat-option value="TERMINE">Terminé</mat-option>
                     <mat-option value="BLOQUE">Bloqué</mat-option>

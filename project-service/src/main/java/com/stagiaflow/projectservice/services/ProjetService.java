@@ -14,7 +14,12 @@ import com.stagiaflow.projectservice.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -174,13 +179,67 @@ public class ProjetService {
 
             stats.put(projet.getTitre(), projetStats);
         }
-
         return stats;
     }
 
+    public Projet updateProjet(Long id, String titre, String description,
+                               LocalDate dateDebut, LocalDate dateFin, MultipartFile file) throws IOException {
+        Projet projet = projetRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Projet introuvable avec id=" + id));
 
+        if (titre != null) projet.setTitre(titre);
+        if (description != null) projet.setDescription(description);
+        if (dateDebut != null) projet.setDateDebut(dateDebut);
+        if (dateFin != null) projet.setDateFin(dateFin);
 
+        if (file != null && !file.isEmpty()) {
+            String originalFileName = file.getOriginalFilename();
+            String uniqueFileName = System.currentTimeMillis() + "_" + originalFileName;
+            Path uploadPath = Paths.get("uploads");
 
+            if (!Files.exists(uploadPath)) {
+                Files.createDirectories(uploadPath);
+            }
 
+            Path filePath = uploadPath.resolve(uniqueFileName);
+            Files.copy(file.getInputStream(), filePath);
+            projet.setFile(uniqueFileName);
+        }
+
+        return projetRepository.save(projet);
+    }
+
+    @Transactional
+    public void removeStagiaireFromProjet(Long projetId, Long stagiaireId) {
+        Projet projet = projetRepository.findById(projetId)
+                .orElseThrow(() -> new ResourceNotFoundException("Projet non trouvé avec id=" + projetId));
+
+        User stagiaire = userRepository.findById(stagiaireId)
+                .orElseThrow(() -> new ResourceNotFoundException("Stagiaire non trouvé avec id=" + stagiaireId));
+
+        // Supprimer la relation
+        stagiaire.setProjet(null);
+        userRepository.save(stagiaire);
+    }
+
+    public List<ProjetDTO> getLast5ByEncadrant(Long encadrantId) {
+        return projetRepository.findTop5ByEncadrantIdOrderByCreatedAtDesc(encadrantId)
+                .stream()
+                .map(p -> new ProjetDTO(
+                        p.getId(),
+                        p.getTitre(),
+                        p.getDescription(),
+                        p.getDateDebut(),
+                        p.getDateFin(),
+                        p.getFile(),
+                        p.getEncadrant() != null ? p.getEncadrant().getFirstName() + " " + p.getEncadrant().getLastName() : null,
+                        p.getStagiaires() != null ?
+                                p.getStagiaires().stream()
+                                        .map(s -> new StagiaireDTO(s.getId(), s.getFirstName(), s.getLastName(), s.getEmail()))
+                                        .toList()
+                                : List.of()
+                ))
+                .toList();
+    }
 
 }

@@ -14,4 +14,6 @@ public class TacheDTO {
     private Long projetId;
     private Long stagiaireId;
     private String stagiaireEmail;
+    private String stagiaireFirstName;
+    private String stagiaireLastName;
 }

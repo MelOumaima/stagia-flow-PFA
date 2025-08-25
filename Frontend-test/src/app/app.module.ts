@@ -52,6 +52,7 @@ import { ProjetDetailStagiaireComponent } from './stagiaire/projet-detail-stagia
 import { ProjetDetailAdminComponent } from './admin/projet-detail-admin/projet-detail-admin.component';
 import { DashboardAdminComponent } from './admin/dashboard-admin/dashboard-admin.component';
 import { DashboardStagiaireComponent } from './stagiaire/dashboard-stagiaire/dashboard-stagiaire.component';
+import { AcceuilAdminComponent } from './admin/acceuil-admin/acceuil-admin.component';
 
 
 @NgModule({
@@ -74,7 +75,8 @@ import { DashboardStagiaireComponent } from './stagiaire/dashboard-stagiaire/das
     ProjetDetailStagiaireComponent,
     ProjetDetailAdminComponent,
     DashboardAdminComponent,
-    DashboardStagiaireComponent
+    DashboardStagiaireComponent,
+    AcceuilAdminComponent
   ],
   imports: [
     BrowserModule,

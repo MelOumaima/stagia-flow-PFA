@@ -43,3 +43,30 @@ mat-card-content p {
   color: gray;
   margin-top: 30px;
 }
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.project-card {
+  border-radius: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+mat-card-title {
+  font-weight: 600;
+}
+
+mat-card-subtitle {
+  font-size: 13px;
+  color: #666;
+}
+

@@ -6,6 +6,7 @@ import com.stagiaflow.projectservice.entities.Projet;
 import com.stagiaflow.projectservice.entities.Role;
 import com.stagiaflow.projectservice.entities.User;
 import com.stagiaflow.projectservice.exceptions.ResourceNotFoundException;
+import com.stagiaflow.projectservice.repository.ProjetRepository;
 import com.stagiaflow.projectservice.repository.UserRepository;
 import com.stagiaflow.projectservice.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,8 @@ import java.util.*;
 @CrossOrigin(origins = "*")
 public class UserController {
 
+    @Autowired
+    private ProjetRepository projetRepository;
     @Autowired
     private UserService userService;
     @Autowired
@@ -133,8 +136,5 @@ public class UserController {
         User stagiaire = userRepository.findById(id).orElseThrow();
         return ResponseEntity.ok(stagiaire.getProjet());
     }
-
-
-
 }
 

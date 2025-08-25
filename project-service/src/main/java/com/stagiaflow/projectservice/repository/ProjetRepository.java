@@ -15,4 +15,7 @@ public interface ProjetRepository extends JpaRepository<Projet, Long> {
     List<Projet> findByTitreContainingIgnoreCase(String keyword);
 
     Optional<Projet> findFirstByStagiaires_Id(Long stagiaireId);
+
+    List<Projet> findTop5ByEncadrantIdOrderByCreatedAtDesc(Long encadrantId);
+
 }
