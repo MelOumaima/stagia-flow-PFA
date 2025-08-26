@@ -16,8 +16,10 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String  firstName;
+    @Column(name = "LastName")
     private String lastName;
+    @Column(name = "FirstName")
+    private String firstName;
     private String email;
     private String password;
 
@@ -37,7 +39,6 @@ public class User {
 
     @ManyToOne
     @JoinColumn(name = "projet_id")
-
     private Projet projet;
 
     @OneToMany(mappedBy = "stagiaire")

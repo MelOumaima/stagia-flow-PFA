@@ -13,6 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter @Setter @Builder @ToString
+@Data
 public class Projet {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,4 +37,12 @@ public class Projet {
 
     @OneToMany(mappedBy = "projet", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Tache> taches;
+    // ✅ Nouveau champ pour savoir si le canal est créé
+    private boolean ChannelCreated = false;
+
+
+    public boolean isChannelCreated() {
+        return ChannelCreated;
+    }
+
 }
