@@ -19,4 +19,8 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             @Param("senderId") Long senderId,
             @Param("receiverId") Long receiverId
     );
+    List<Message> findByRoomIdOrderByTimestampAsc(String roomId);
+    List<Message> findByReceiverIsNullAndRoomIdIsNullOrderByTimestampAsc();
+
+
 }

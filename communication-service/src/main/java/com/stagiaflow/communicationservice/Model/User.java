@@ -14,8 +14,10 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String  firstName;
+    @Column(name = "LastName")
     private String lastName;
+    @Column(name = "FirstName")
+    private String firstName;
     private String email;
     private String password;
 

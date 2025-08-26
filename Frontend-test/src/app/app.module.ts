@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { MatDialogModule } from '@angular/material/dialog';
 
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';        // <-- ajouter FormsModule
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';  // <-- Angular Animations
@@ -44,6 +45,8 @@ import { AuthService } from './services/auth.service';
 import { MessageService } from './services/message.service';
 import { WebsocketService } from './services/websocket.service';
 import { RegisterComponent } from './register/register.component';
+import { CreateTeamDialogComponent } from './discussion/create-team-dialog/create-team-dialog.component';
+import { CreateChannelDialogComponent } from './discussion/create-channel-dialog/create-channel-dialog.component';
 
 @NgModule({
   declarations: [
@@ -58,7 +61,10 @@ import { RegisterComponent } from './register/register.component';
     AjouterProjetComponentComponent,
     ProjetDetailComponent,
     DiscussionComponent,
-    RegisterComponent
+    RegisterComponent,
+    CreateTeamDialogComponent,
+    CreateChannelDialogComponent
+
   ],
   imports: [
     BrowserModule,
@@ -86,6 +92,10 @@ import { RegisterComponent } from './register/register.component';
     MatSelectModule,
     MatOptionModule,
     MatTabsModule,
+
+      // Angular Material
+    MatDialogModule,
+    MatButtonModule
   ],
   providers: [
     provideAnimationsAsync()

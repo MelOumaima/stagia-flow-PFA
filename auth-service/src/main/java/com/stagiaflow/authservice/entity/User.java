@@ -11,8 +11,9 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY) // Géré par la BDD
     private Long id;
-
+    @Column(name = "LastName")
     private String lastName;
+    @Column(name = "FirstName")
     private String firstName;
 
     @Column(unique = true, nullable = false)
