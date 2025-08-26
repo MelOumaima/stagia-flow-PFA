@@ -33,7 +33,7 @@ public class AuthService {
         user.setFirstName(request.getFirstName());
         user.setEmail(request.getEmail());
         user.setPassword(request.getPassword());
-        user.setRole(request.getRole());
+        user.setRole(Role.valueOf(request.getRole()));
         user.setValide(false);
 
         long tempId = idSequence++;

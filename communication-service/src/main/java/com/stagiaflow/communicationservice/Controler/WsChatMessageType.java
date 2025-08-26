@@ -3,6 +3,7 @@ package com.stagiaflow.communicationservice.Controler;
 public enum WsChatMessageType {
     JOIN,
     LEAVE,
-    CHAT
+    CHAT,
+    PRIVATE_CHAT
 
 }
