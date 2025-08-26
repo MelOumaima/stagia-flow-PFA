@@ -3,6 +3,24 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
+type StagiaireDTO = {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+};
+
+type ProjetDTO = {
+  id: number;
+  titre: string;
+  description: string;
+  dateDebut: string;
+  dateFin: string;
+  file?: string | null;
+  encadrantNomComplet?: string | null;
+  stagiaires: StagiaireDTO[];
+};
+
 @Injectable({
   providedIn: 'root'
 })
@@ -55,5 +73,63 @@ export class ProjetService {
      deleteTache(tacheId: number): Observable<any> {
        return this.http.delete(`${this.baseUrl}/taches/${tacheId}`);
      }
+   // ⚠️ À adapter au nom réel de ton endpoint backend
+     listProjetsByEncadrant(encadrantId: number): Observable<any[]> {
+       // Exemple d’URL : /projets/by-encadrant/{id}
+       return this.http.get<any[]>(`${this.baseUrl}/by-encadrant/${encadrantId}`);
+     }
+
+     getProjetByStagiaire(stagiaireId: number): Observable<any> {
+       return this.http.get<any>(`${this.baseUrl}/stagiaire/${stagiaireId}`);
+     }
+
+
+   updateTacheStatut(id: number, nouveauStatut: string) {
+     return this.http.put(`${this.baseUrl}/taches/${id}/statut`, { statut: nouveauStatut });
+   }
+
+  getStatsForEncadrant(id: number) {
+    return this.http.get<any>(`${this.baseUrl}/encadrant/${id}/stats`);
+  }
+
+  getGlobalStats() {
+    return this.http.get<any>(`${this.baseUrl}/stats/global`);
+  }
+
+  updateProjet(id: number, projet: any, file?: File) {
+    const formData = new FormData();
+
+    if (projet.titre) formData.append('titre', projet.titre);
+    if (projet.description) formData.append('description', projet.description);
+
+    if (projet.dateDebut) {
+      formData.append('dateDebut', this.toIsoDate(projet.dateDebut));
+    }
+    if (projet.dateFin) {
+      formData.append('dateFin', this.toIsoDate(projet.dateFin));
+    }
+
+    if (file) {
+      formData.append('file', file);
+    }
+
+    return this.http.put<any>(`${this.baseUrl}/${id}`, formData);
+  }
+
+  private toIsoDate(date: any): string {
+    if (!date) return '';
+    const d = new Date(date);
+    return d.toISOString().split('T')[0]; // <-- garantit yyyy-MM-dd
+  }
+
+  removeStagiaire(projetId: number, stagiaireId: number) {
+    return this.http.delete(`${this.baseUrl}/${projetId}/stagiaires/${stagiaireId}`);
+  }
+
+  getDerniersProjets(encadrantId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/encadrant/${encadrantId}/last5`);
+  }
+
+
 
 }

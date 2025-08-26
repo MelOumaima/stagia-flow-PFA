@@ -30,6 +30,8 @@ public class TacheService {
         if (t.getStagiaire() != null) {
             dto.setStagiaireId(t.getStagiaire().getId());
             dto.setStagiaireEmail(t.getStagiaire().getEmail());
+            dto.setStagiaireFirstName(t.getStagiaire().getFirstName());
+            dto.setStagiaireLastName(t.getStagiaire().getLastName());
         }
         return dto;
     }

@@ -20,3 +20,4 @@
 .etat-a-faire  { background: #eeeeee; color: #424242; }   /* gris */
 .etat-en-cours { background: #e3f2fd; color: #1565c0; }   /* bleu clair */
 .etat-termine  { background: #e8f5e9; color: #2e7d32; }   /* vert clair */
+.etat-bloque   { background: #ffebee; color: #c62828; }   /* rouge clair */

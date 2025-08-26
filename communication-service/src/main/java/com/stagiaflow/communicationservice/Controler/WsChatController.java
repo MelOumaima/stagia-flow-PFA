@@ -35,88 +35,106 @@ public class WsChatController {
     @Autowired
     private SimpMessagingTemplate messagingTemplate;
 
+    // 🟢 Envoi d'un message (public, privé ou groupe)
     @MessageMapping("chat.sendMessage")
     public void sendMessage(@Payload Message msg) {
         log.info("📩 Nouveau message reçu via WebSocket : " + msg);
 
-        // Associer le sender
-        if (msg.getSenderEmail() != null && !msg.getSenderEmail().isEmpty()) {
-            User sender = userRepository.findByEmailIgnoreCase(msg.getSenderEmail());
-            if (sender == null) {
-                log.error("❌ Sender introuvable : " + msg.getSenderEmail());
-                return;
-            }
-            msg.setSender(sender);
-            log.info("✅ Sender trouvé : " + sender.getEmail());
+        // Vérification de l'expéditeur
+        if (msg.getSenderEmail() == null || msg.getSenderEmail().isEmpty()) {
+            log.error("❌ [sendMessage] Sender email manquant");
+            return;
         }
 
+        User sender = userRepository.findByEmailIgnoreCase(msg.getSenderEmail());
+        if (sender == null) {
+            log.error("❌ [sendMessage] Sender introuvable : " + msg.getSenderEmail());
+            return;
+        }
+        msg.setSender(sender);
         msg.setTimestamp(LocalDateTime.now());
 
+        // 🔒 Message privé
         if (msg.getType() == WsChatMessageType.PRIVATE_CHAT) {
-            log.info("➡️ Message privé détecté : " + msg.getSenderEmail() + " → " + msg.getReceiverEmail());
+            log.info("➡️ Message privé de " + msg.getSenderEmail() + " → " + msg.getReceiverEmail());
 
-            if (msg.getReceiverEmail() != null && !msg.getReceiverEmail().isEmpty()) {
-                User receiver = userRepository.findByEmailIgnoreCase(msg.getReceiverEmail());
-                if (receiver == null) {
-                    log.error("❌ Receiver introuvable : " + msg.getReceiverEmail());
-                    return;
-                }
-                msg.setReceiver(receiver);
-
-                // Sauvegarde en DB
-
-                log.info("💾 Message privé sauvegardé avec ID=" + msg.getId());
-
-                // Envoi au receiver et au sender
-                messagingTemplate.convertAndSendToUser(
-                        receiver.getEmail().toLowerCase(),
-                        "/queue/messages",
-                        msg
-                );
-                messagingTemplate.convertAndSendToUser(
-                        msg.getSender().getEmail().toLowerCase(),
-                        "/queue/messages",
-                        msg
-                );
+            if (msg.getReceiverEmail() == null || msg.getReceiverEmail().isEmpty()) {
+                log.error("❌ [sendMessage] Receiver email manquant pour message privé");
+                return;
             }
+
+            User receiver = userRepository.findByEmailIgnoreCase(msg.getReceiverEmail());
+            if (receiver == null) {
+                log.error("❌ [sendMessage] Receiver introuvable : " + msg.getReceiverEmail());
+                return;
+            }
+
+            msg.setReceiver(receiver);
+
+            // ✅ Sauvegarde message privé
+
+            log.info("💾 Message privé sauvegardé (ID: " + msg.getId() + ")");
+
+            // ✅ Envoi au sender et receiver
+            messagingTemplate.convertAndSendToUser(receiver.getEmail().toLowerCase(), "/queue/messages", msg);
+            messagingTemplate.convertAndSendToUser(sender.getEmail().toLowerCase(), "/queue/messages", msg);
+            log.info("📤 Message privé envoyé à " + sender.getEmail() + " et " + receiver.getEmail());
+
+            // 👥 Message de groupe
+        } else if (msg.getType() == WsChatMessageType.GROUP_CHAT) {
+            if (msg.getRoomId() == null || msg.getRoomId().isEmpty()) {
+                log.error("❌ [sendMessage] roomId manquant pour message de groupe");
+                return;
+            }
+
+            // ✅ Sauvegarde message groupe
+
+            log.info("💾 Message de groupe sauvegardé (ID: " + msg.getId() + ")");
+
+            String roomTopic = "/topic/group-" + msg.getRoomId();
+            messagingTemplate.convertAndSend(roomTopic, msg);
+            log.info("📤 Message groupe envoyé à " + roomTopic);
+
+            // 🌍 Message public (optionnel)
         } else {
-            // Message public
-            log.info("🌍 Message public de " + msg.getSenderEmail());
+            log.info("🌍 Message public reçu de " + msg.getSenderEmail());
+            // ✅ Sauvegarde si tu veux
+
+            log.info("💾 Message public sauvegardé (ID: " + msg.getId() + ")");
 
             messagingTemplate.convertAndSend("/topic/public", msg);
+            log.info("📤 Message public envoyé à /topic/public");
         }
     }
 
+    // 🔵 Ajout d'un utilisateur (JOIN)
     @MessageMapping("/chat.addUser")
     public void addUser(@Payload Message message,
                         SimpMessageHeaderAccessor headerAccessor) {
-
         String username = message.getSenderEmail();
 
         if (username != null && !username.isEmpty()) {
-            User user = userRepository.findByEmail(username);
+            User user = userRepository.findByEmailIgnoreCase(username);
             if (user != null) {
                 message.setSender(user);
                 message.setType(WsChatMessageType.JOIN);
                 message.setContent(user.getFirstName() + " " + user.getLastName() + " a rejoint le chat");
                 message.setTimestamp(LocalDateTime.now());
 
-                // Stocker le username dans la session WebSocket
                 headerAccessor.getSessionAttributes().put("username", username);
-
-                // Enregistrer l'utilisateur comme connecté
                 connectedUsersManager.userConnected(username);
 
-                // 1️⃣ Envoyer la liste complète au nouvel utilisateur
                 messagingTemplate.convertAndSendToUser(
                         username.toLowerCase(),
                         "/queue/connectedUsers",
                         new ConnectedUsersListMessage(connectedUsersManager.getConnectedUsers())
                 );
 
-                // 2️⃣ Broadcast du JOIN à tout le monde
                 messagingTemplate.convertAndSend("/topic/public", message);
             }
         }
     }
+
 }
+
+

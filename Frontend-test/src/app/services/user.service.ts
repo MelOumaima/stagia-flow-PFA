@@ -1,27 +1,73 @@
+// src/app/services/user.service.ts
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+import { environment } from '../../environments/environment';
 
-// IMPORT de User depuis auth.service.ts (à adapter selon ton arborescence)
-import { User } from './auth.service';
-
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class UserService {
-
-  private apiUrl = 'http://localhost:8081/api/users';
+  private api = `${environment.apiUrl}/users`;
 
   constructor(private http: HttpClient) {}
 
-  // 🔹 Vérifie si un nom d'utilisateur existe
-  checkUsernameExists(username: string): Observable<boolean> {
-    return this.http.get<boolean>(`${this.apiUrl}/exists/${username}`);
+  getMe(): any | null {
+    // Essaie d'abord 'currentUser'
+    let raw = localStorage.getItem('currentUser');
+    if (!raw) {
+      // sinon essaie 'user' (clé que tu utilises actuellement)
+      raw = localStorage.getItem('user');
+    }
+    if (!raw) return null;
+
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+  /** Récupérer un utilisateur par id */
+  getById(id: number): Observable<any> {
+    return this.http.get<any>(`${this.api}/${id}`);
   }
 
-  // 🔹 Récupère tous les utilisateurs
-  getAllUsers(): Observable<User[]> {
-    return this.http.get<User[]>(this.apiUrl);
+  /** Récupérer par email via /search */
+  getByEmail(email: string): Observable<any | null> {
+    const params = new HttpParams().set('keyword', email);
+    return this.http.get<any[]>(`${this.api}/search`, { params }).pipe(
+      map(list => list?.find(u => (u.email || '').toLowerCase() === email.toLowerCase()) ?? null)
+    );
   }
+
+  /** Liste “tous” les users (search avec keyword vide => renvoie tout) */
+  getAllUsers(): Observable<any[]> {
+    const params = new HttpParams().set('keyword', '');
+    return this.http.get<any[]>(`${this.api}/search`, { params });
+  }
+
+  /** Upload avatar (multipart/form-data) */
+  uploadPhoto(id: number, file: File): Observable<{ photo: string; url: string }> {
+    const fd = new FormData();
+    fd.append('file', file);
+    return this.http.put<{ photo: string; url: string }>(`${this.api}/${id}/photo`, fd);
+
+  }
+
+  /** URL d’accès direct à la photo */
+  getPhotoUrl(fileName: string): string {
+    return `${this.api}/photos/${encodeURIComponent(fileName)}`;
+  }
+
+ getUsersByRole(role: string) {
+   return this.http.get<any[]>(`${this.api}/role/${role}`);
+ }
+
+ getProjetsEncadres(id: number) {
+   return this.http.get<any[]>(`${this.api}/${id}/projets-encadres`);
+ }
+
+ getProjetStagiaire(id: number) {
+   return this.http.get<any>(`${this.api}/${id}/projet-stagiaire`);
+ }
+
+
 }
-

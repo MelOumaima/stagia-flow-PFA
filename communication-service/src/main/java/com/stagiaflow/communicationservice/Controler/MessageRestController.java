@@ -30,11 +30,10 @@ public class MessageRestController {
     @Autowired
     private MessageService messageservice;
 
-
     @GetMapping("/history")
     public ResponseEntity<List<Message>> getMessageHistory() {
         // Récupérer tous les messages triés par timestamp
-        List<Message> messages = messageRepository.findByReceiverIsNullOrderByTimestampAsc();
+        List<Message> messages = messageRepository.findByReceiverIsNullAndRoomIdIsNullOrderByTimestampAsc();
 
         return ResponseEntity.ok(messages);
     }
@@ -61,15 +60,24 @@ public class MessageRestController {
         }
         message.setSender(sender);
 
-        // Récupération destinataire si message privé
-        if (message.getType() == WsChatMessageType.PRIVATE_CHAT && message.getReceiverEmail() != null) {
-            User receiver = userRepository.findByEmail(message.getReceiverEmail());
-            if (receiver == null) {
-                response.put("status", "error");
-                response.put("message", "Utilisateur destinataire introuvable");
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        if (message.getType() == WsChatMessageType.PRIVATE_CHAT) {
+            // Récupération destinataire
+            if (message.getReceiverEmail() != null) {
+                User receiver = userRepository.findByEmail(message.getReceiverEmail());
+                if (receiver == null) {
+                    response.put("status", "error");
+                    response.put("message", "Utilisateur destinataire introuvable");
+                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+                }
+                message.setReceiver(receiver);
             }
-            message.setReceiver(receiver);
+        } else if (message.getType() == WsChatMessageType.GROUP_CHAT) {
+            // Vérifier que roomId est présent
+            if (message.getRoomId() == null || message.getRoomId().isEmpty()) {
+                response.put("status", "error");
+                response.put("message", "roomId est requis pour un message de groupe");
+                return ResponseEntity.badRequest().body(response);
+            }
         }
 
         message.setTimestamp(LocalDateTime.now());
@@ -118,10 +126,11 @@ public class MessageRestController {
         return ResponseEntity.ok(messages);
     }
 
-
-
-
-
+    @GetMapping("/history/group")
+    public ResponseEntity<List<Message>> getGroupMessageHistory(@RequestParam("roomId") String roomId) {
+        List<Message> messages = messageRepository.findByRoomIdOrderByTimestampAsc(roomId);
+        return ResponseEntity.ok(messages);
+    }
 
 
 }
