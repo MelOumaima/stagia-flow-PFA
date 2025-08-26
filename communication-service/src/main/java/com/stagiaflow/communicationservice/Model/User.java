@@ -44,6 +44,7 @@ public class User {
     @ManyToOne
     @JoinColumn(name = "projet_id")
 
+    @JsonIgnore
     private Projet projet;
 
     @OneToMany(mappedBy = "stagiaire")
