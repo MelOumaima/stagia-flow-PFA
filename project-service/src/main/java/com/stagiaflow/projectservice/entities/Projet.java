@@ -33,7 +33,7 @@ public class Projet {
 
     @ManyToOne
     @JoinColumn(name = "encadrant_id")
-    @JsonIgnoreProperties
+    @JsonIgnore
     private User encadrant;
 
     //un projet peut avoir pls stagiares

@@ -105,7 +105,7 @@ export class RegisterComponent implements OnInit {
         this.authService.setUser(user);
         console.log('Connexion réussie, currentUser:', this.authService.getUser());
 
-        this.showMessage('✅ Connexion réussie! Redirection...', 'success');
+        this.showMessage('✅ Connexion réussie! direction...', 'success');
 
         // Redirection selon rôle après un petit délai
         setTimeout(() => {
@@ -114,7 +114,7 @@ export class RegisterComponent implements OnInit {
               this.router.navigateByUrl('/encadrant');
               break;
             case 'STAGIAIRE':
-              this.router.navigateByUrl('/stagiaire');
+              this.router.navigateByUrl('/encadrant');
               break;
             default:
               this.router.navigateByUrl('/');
