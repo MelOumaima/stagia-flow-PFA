@@ -21,22 +21,23 @@ public class Message {
 
     private String content;
     private LocalDateTime timestamp;
-    private WsChatMessageType type;
+    private WsChatMessageType type; // CHAT, PRIVATE_CHAT, JOIN, LEAVE
 
     @ManyToOne
-    @JoinColumn(name = "user_id") // clé étrangère vers la table users
+    @JoinColumn(name = "user_id") // expéditeur
     private User sender;
 
-    public User getSender() {
-        return sender;
-    }
+    @ManyToOne
+    @JoinColumn(name = "receiver_id") // 🆕 destinataire (null si message public)
+    private User receiver;
 
-    public void setSender(User sender) {
-        this.sender = sender;
-    }
 
     @Transient
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    private String senderEmail; // 🟡 Ajouté pour WebSocket (non stocké en base)
+    private String senderEmail; // pour WebSocket (non stocké en base)
+
+    @Transient
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String receiverEmail; // 🆕 pour WebSocket (non stocké en base)
 }
 

@@ -1,6 +1,7 @@
 package com.stagiaflow.communicationservice.Service;
 
 
+import com.stagiaflow.communicationservice.Controler.WsChatMessageType;
 import com.stagiaflow.communicationservice.Model.Message;
 import com.stagiaflow.communicationservice.Model.User;
 import com.stagiaflow.communicationservice.Repository.MessageRepository;
@@ -21,21 +22,31 @@ public class MessageService {
         this.notificationService = notificationService;
         this.messageRepository=messageRepository;
     }
-
     public void handleMessage(Message message) {
-        // Optionnel : sauvegarder le message en base
-         messageRepository.save(message);
+        // Sauvegarde
+        messageRepository.save(message);
 
-        // Envoie d'une notification par email à tous les utilisateurs sauf l'expéditeur
-        List<User> allUsers = userRepository.findAll();
-        for (User user : allUsers) {
-            if (!user.getEmail().equalsIgnoreCase(message.getSenderEmail())) {
-                notificationService.sendNotificationEmail(
-                        user.getEmail(),
-                        message.getSenderEmail(),
-                        message.getContent()
-                );
+        // Notification
+        if (message.getType() == WsChatMessageType.PRIVATE_CHAT && message.getReceiver() != null) {
+            // Notifier uniquement le destinataire
+            notificationService.sendNotificationEmail(
+                    message.getReceiver().getEmail(),
+                    message.getSender().getEmail(),
+                    message.getContent()
+            );
+        } else {
+            // Message général → notifier tous sauf expéditeur
+            List<User> allUsers = userRepository.findAll();
+            for (User user : allUsers) {
+                if (!user.getEmail().equalsIgnoreCase(message.getSender().getEmail())) {
+                    notificationService.sendNotificationEmail(
+                            user.getEmail(),
+                            message.getSender().getEmail(),
+                            message.getContent()
+                    );
+                }
             }
         }
     }
+
 }
