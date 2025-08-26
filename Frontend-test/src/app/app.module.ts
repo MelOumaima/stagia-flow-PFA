@@ -55,7 +55,9 @@ import { DashboardAdminComponent } from './admin/dashboard-admin/dashboard-admin
 import { DashboardStagiaireComponent } from './stagiaire/dashboard-stagiaire/dashboard-stagiaire.component';
 import { AcceuilAdminComponent } from './admin/acceuil-admin/acceuil-admin.component';
 import { AccueilStagiaireComponent } from './stagiaire/accueil-stagiaire/accueil-stagiaire.component';
-
+import { CreateTeamDialogComponent } from './discussion/create-team-dialog/create-team-dialog.component';
+import { CreateChannelDialogComponent } from './discussion/create-channel-dialog/create-channel-dialog.component';
+import { MatDialogModule } from '@angular/material/dialog';
 
 @NgModule({
   declarations: [
@@ -80,6 +82,8 @@ import { AccueilStagiaireComponent } from './stagiaire/accueil-stagiaire/accueil
     DashboardStagiaireComponent,
     AcceuilAdminComponent,
     AccueilStagiaireComponent,
+    CreateTeamDialogComponent,
+    CreateChannelDialogComponent
   ],
   imports: [
     BrowserModule,
@@ -108,7 +112,8 @@ import { AccueilStagiaireComponent } from './stagiaire/accueil-stagiaire/accueil
     MatOptionModule,
     MatTabsModule,
     MatProgressSpinnerModule,
-    MatProgressBarModule
+    MatProgressBarModule,
+    MatDialogModule
 
   ],
   providers: [
