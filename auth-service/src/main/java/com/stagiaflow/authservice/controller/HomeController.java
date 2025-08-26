@@ -1,4 +1,3 @@
-
 package com.stagiaflow.authservice.controller;
 
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
@@ -14,9 +13,3 @@ public class HomeController {
         return "redirect:http://localhost:4200/encadrant/dashboard";
     }
 }
-
-
-
-
-
-
