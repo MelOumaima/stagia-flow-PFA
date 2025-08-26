@@ -21,6 +21,8 @@ public class User {
     @Column(name = "FirstName")
     private String firstName;
     private String email;
+
+    @JsonIgnore
     private String password;
 
     @Enumerated(EnumType.STRING)

@@ -17,4 +17,7 @@ public interface TacheRepository extends JpaRepository<Tache, Long> {
 
     // Tâches d’un projet avec état spécifique
     List<Tache> findByProjetIdAndEtat(Long projetId, EtatTache etat);
+
+    List<Tache> findByProjet_Encadrant_Id(Long encadrantId);
+
 }

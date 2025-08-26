@@ -9,7 +9,10 @@ import { Router } from '@angular/router';
   styleUrls: ['./projets-component.component.css']
 })
 export class ProjetsComponentComponent implements OnInit {
-  public projets: any[] = [];
+  public projets: any[] = [];       // Liste affichée (filtrée)
+  private allProjets: any[] = [];   // Liste complète
+  anneeFiltre: number | null = null;
+  anneesDisponibles: number[] = [];
 
   constructor(
     private projetService: ProjetService,
@@ -19,25 +22,35 @@ export class ProjetsComponentComponent implements OnInit {
 
   ngOnInit(): void {
     const encadrantId = this.authService.getCurrentUserId();
-    console.log('ID encadrant connecté :', encadrantId);
-
     if (encadrantId !== null) {
       this.projetService.getProjetsByEncadrant(encadrantId).subscribe({
         next: (data) => {
-          console.log('Projets récupérés :', data);
-          this.projets = data;
+          this.allProjets = data;
+          this.projets = [...this.allProjets]; // initialisation
+          this.anneesDisponibles = [...new Set(
+            data.map(p => new Date(p.dateDebut).getFullYear())
+          )];
         },
         error: (err) => {
           console.error('Erreur lors du chargement des projets de l\'encadrant', err);
         }
       });
     } else {
-      console.warn("Aucun encadrant connecté.");
-      this.router.navigate(['/login']); // ou autre page
+      this.router.navigate(['/login']);
     }
   }
 
   voirDetails(id: number): void {
-    this.router.navigate(['/encadrant/projet', id]);
+    this.router.navigate(['/encadrant/projets', id]);
+  }
+
+  filtrerProjets(): void {
+    if (this.anneeFiltre) {
+      this.projets = this.allProjets.filter(p =>
+        new Date(p.dateDebut).getFullYear() === this.anneeFiltre
+      );
+    } else {
+      this.projets = [...this.allProjets]; // réinitialise si "Toutes les années"
+    }
   }
 }

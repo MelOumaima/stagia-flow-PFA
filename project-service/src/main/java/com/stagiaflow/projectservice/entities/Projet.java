@@ -4,8 +4,10 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -23,6 +25,10 @@ public class Projet {
     private LocalDate dateDebut;
     private LocalDate dateFin;
     private String file;
+    @CreationTimestamp
+    @Column(updatable = false)
+    private LocalDateTime createdAt;
+
 
 
     @ManyToOne
@@ -32,7 +38,7 @@ public class Projet {
 
     //un projet peut avoir pls stagiares
     @OneToMany(mappedBy = "projet")
-    @JsonIgnore
+    @JsonIgnoreProperties({"projet"})
     private List<User> stagiaires;
 
     @OneToMany(mappedBy = "projet", cascade = CascadeType.ALL, orphanRemoval = true)

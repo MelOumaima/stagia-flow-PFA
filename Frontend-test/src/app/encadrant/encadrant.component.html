@@ -1,65 +1,84 @@
-<mat-toolbar color="primary">
+<mat-toolbar color="primary" class="main-toolbar">
+  <!-- Bouton menu -->
   <button mat-icon-button aria-label="Menu" (click)="myDrawer.toggle()">
     <mat-icon>menu</mat-icon>
   </button>
-  <span style="margin-left: 8px; font-weight: bold; font-size: 20px; display: flex; align-items: center;">
-    <mat-icon style="margin-right: 4px;">school</mat-icon>
-    StagiaFlow
+
+  <!-- Logo + titre -->
+  <span class="brand">
+    <mat-icon>school</mat-icon>
+    <span class="brand-text">StagiaFlow</span>
   </span>
-  <span style="flex: auto"></span>
-  <button mat-icon-button aria-label="Ajouter" [routerLink]="['/encadrant/addProject']">
+
+  <span class="flex-spacer"></span>
+
+  <!-- Bouton Ajouter -->
+  <button mat-icon-button aria-label="Ajouter projet"
+          [routerLink]="['/encadrant/addProject']">
     <mat-icon>add</mat-icon>
   </button>
+
+  <!-- Nom utilisateur -->
   <button mat-button *ngIf="authService.isAuthenticated">
     {{ authService.username }}
   </button>
+
+  <!-- Avatar + menu -->
   <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Compte utilisateur">
-    <mat-icon>account_circle</mat-icon>
+    <ng-container *ngIf="photoUrl(); else noPhoto">
+      <img [src]="photoUrl()" alt="Avatar"
+           class="avatar-circle"
+           (error)="onImgError($event)">
+    </ng-container>
+    <ng-template #noPhoto>
+      <div class="avatar-circle avatar-fallback">
+        {{ initial }}
+      </div>
+    </ng-template>
   </button>
+
+  <!-- Menu utilisateur -->
   <mat-menu #menu="matMenu">
-    <button mat-menu-item [routerLink]="['/encadrant/monCompte']">Mon compte</button>
-    <button mat-menu-item (click)="logout()">Déconnexion</button>
+    <button mat-menu-item [routerLink]="['/encadrant/monCompte']">
+      <mat-icon>person</mat-icon>
+      Mon compte
+    </button>
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      Déconnexion
+    </button>
   </mat-menu>
 </mat-toolbar>
 
-<mat-drawer-container>
-  <mat-drawer #myDrawer opened mode="side" position="start">
-    <mat-list>
-      <mat-list-item>
-        <button mat-button [routerLink]="['/encadrant/accueil']">
-          <mat-icon>home</mat-icon>
-          Accueil
-        </button>
-      </mat-list-item>
-      <mat-list-item>
-        <button mat-button [routerLink]="['/encadrant/projets']">
-          <mat-icon>folder</mat-icon>
-          Mes Projets
-        </button>
-      </mat-list-item>
-      <mat-list-item>
-        <button mat-button [routerLink]="['/encadrant/dashboard']">
-          <mat-icon>dashboard</mat-icon>
-          Tableau de bord
-        </button>
-      </mat-list-item>
-      <mat-list-item>
-        <button mat-button [routerLink]="['/encadrant/settings']">
-          <mat-icon>settings</mat-icon>
-          Paramètres
-        </button>
-      </mat-list-item>
-      <mat-list-item>
-        <button mat-button [routerLink]="['/encadrant/chat']">
-          <mat-icon>chat</mat-icon>
-          Discussion
-        </button>
-      </mat-list-item>
-    </mat-list>
+<!-- Drawer -->
+<mat-drawer-container class="main-container">
+  <mat-drawer #myDrawer mode="side" opened position="start" class="side-drawer">
+    <mat-nav-list>
+      <a mat-list-item [routerLink]="['/encadrant/accueil']" routerLinkActive="active-link">
+        <mat-icon>home</mat-icon>
+        <span>Accueil</span>
+      </a>
+      <a mat-list-item [routerLink]="['/encadrant/projets']" routerLinkActive="active-link">
+        <mat-icon>folder</mat-icon>
+        <span>Mes Projets</span>
+      </a>
+      <a mat-list-item [routerLink]="['/encadrant/dashboard']" routerLinkActive="active-link">
+        <mat-icon>dashboard</mat-icon>
+        <span>Tableau de bord</span>
+      </a>
+      <a mat-list-item [routerLink]="['/encadrant/settings']" routerLinkActive="active-link">
+        <mat-icon>settings</mat-icon>
+        <span>Paramètres</span>
+      </a>
+      <a mat-list-item [routerLink]="['/encadrant/chat']" routerLinkActive="active-link">
+        <mat-icon>chat</mat-icon>
+        <span>Discussion</span>
+      </a>
+    </mat-nav-list>
   </mat-drawer>
 
   <mat-drawer-content>
-    <div style="min-height: 600px">
+    <div class="content">
       <router-outlet></router-outlet>
     </div>
   </mat-drawer-content>

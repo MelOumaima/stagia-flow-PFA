@@ -14,12 +14,14 @@ export class ProjetDetailComponent implements OnInit {
   projet: any;
   projetId!: number;
   taches: any[] = [];
-
+  projetForm!: FormGroup;
+  selectedFile: File | null = null;
   stagiaireForm!: FormGroup;
   tacheForm!: FormGroup;
   editForms: { [id: number]: FormGroup } = {};
 
   tabIndex: number = 0;
+
 
   constructor(
     private route: ActivatedRoute,
@@ -35,6 +37,14 @@ export class ProjetDetailComponent implements OnInit {
       this.chargerProjet();
       this.chargerTaches();
     }
+
+     this.projetForm = this.fb.group({
+       titre: [''],
+       description: [''],
+       dateDebut: [''],
+       dateFin: ['']
+     });
+
 
      this.stagiaireForm = this.fb.group({
          email: ['', [Validators.required, Validators.email]]
@@ -190,6 +200,7 @@ labelEtat(etat: string): string {
     case 'A_FAIRE':  return 'À faire';
     case 'EN_COURS': return 'En cours';
     case 'TERMINE':  return 'Terminée';
+    case 'BLOQUE': return 'Bloqué';
     default:         return etat ?? '';
   }
 }
@@ -199,8 +210,44 @@ etatClass(etat: string): string {
     case 'A_FAIRE':  return 'etat-a-faire';
     case 'EN_COURS': return 'etat-en-cours';
     case 'TERMINE':  return 'etat-termine';
+    case 'BLOQUE': return 'etat-bloque';
     default:         return '';
   }
 }
+
+onFileSelected(event: any): void {
+  this.selectedFile = event.target.files[0];
+}
+
+updateProjet(): void {
+  if (!this.projetId) return;
+
+  this.projetService.updateProjet(this.projetId, this.projetForm.value, this.selectedFile ?? undefined).subscribe({
+    next: (data) => {
+      this.snackBar.open('Projet mis à jour avec succès', 'Fermer', { duration: 3000 });
+      this.projet = data;
+    },
+    error: (err) => {
+      console.error(err);
+      this.snackBar.open('Erreur lors de la mise à jour du projet', 'Fermer', { duration: 3000 });
+    }
+  });
+}
+
+supprimerStagiaire(stagiaireId: number): void {
+  if (!confirm("Voulez-vous vraiment retirer ce stagiaire du projet ?")) return;
+
+  this.projetService.removeStagiaire(this.projetId, stagiaireId).subscribe({
+    next: () => {
+      this.snackBar.open('Stagiaire retiré avec succès', 'Fermer', { duration: 3000 });
+      this.chargerProjet(); // recharger les stagiaires
+    },
+    error: (err) => {
+      console.error(err);
+      this.snackBar.open('Erreur lors du retrait du stagiaire', 'Fermer', { duration: 3000 });
+    }
+  });
+}
+
 
 }
