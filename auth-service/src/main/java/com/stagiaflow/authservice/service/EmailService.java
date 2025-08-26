@@ -21,7 +21,7 @@ public class EmailService {
     // Méthode simple pour envoyer un email texte
     public void sendSimpleMessage(String to, String subject, String text) {
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom("ihssaneerraqi@gmail.com"); // Remplace par ta config mail si besoin
+        message.setFrom("essaididounia4@gmail.com"); // Remplace par ta config mail si besoin
         message.setTo(to);
         message.setSubject(subject);
         message.setText(text);
@@ -30,7 +30,7 @@ public class EmailService {
 
     // Méthode pour envoyer un email HTML à l'admin avec les boutons valider/refuser
     public void sendValidationEmailToAdmin(User stagiaire) {
-        String to = "ihssaneerraqi@gmail.com"; // Email de l'admin
+        String to = "essaididounia4@gmail.com"; // Email de l'admin
         String subject = "Nouvelle demande d'inscription d'un stagiaire";
 
         // Base URL à adapter selon ton backend (ex: localhost ou domaine)
@@ -54,7 +54,7 @@ public class EmailService {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            helper.setFrom("ihssaneerraqi@gmail.com");
+            helper.setFrom("essaididounia4@gmail.com");
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(content, true); // true = contenu HTML
@@ -74,7 +74,7 @@ public class EmailService {
                 "Nous sommes désolés, votre inscription a été refusée.";
 
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom("ihssaneerraqi@gmail.com");
+        message.setFrom("essaididounia4@gmail.com");
         message.setTo(email);
         message.setSubject(subject);
         message.setText(body);

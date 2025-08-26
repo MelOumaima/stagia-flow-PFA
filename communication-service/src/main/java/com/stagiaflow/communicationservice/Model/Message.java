@@ -21,7 +21,12 @@ public class Message {
 
     private String content;
     private LocalDateTime timestamp;
-    private WsChatMessageType type; // CHAT, PRIVATE_CHAT, JOIN, LEAVE
+    private WsChatMessageType type;
+
+    // CHAT, PRIVATE_CHAT, JOIN, LEAVE
+
+    @Column(name = "room_id")
+    private String roomId;
 
     @ManyToOne
     @JoinColumn(name = "user_id") // expéditeur
@@ -38,6 +43,9 @@ public class Message {
 
     @Transient
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    private String receiverEmail; // 🆕 pour WebSocket (non stocké en base)
+    private String receiverEmail;
 }
+
+
+
 
