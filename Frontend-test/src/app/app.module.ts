@@ -31,6 +31,7 @@ import { MatOptionModule } from '@angular/material/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+
 import { AccueilComponentComponent } from './accueil-component/accueil-component.component';
 import { ProjetsComponentComponent } from './projets-component/projets-component.component';
 import { DashboardComponentComponent } from './dashboard-component/dashboard-component.component';
@@ -78,7 +79,7 @@ import { AccueilStagiaireComponent } from './stagiaire/accueil-stagiaire/accueil
     DashboardAdminComponent,
     DashboardStagiaireComponent,
     AcceuilAdminComponent,
-    AccueilStagiaireComponent
+    AccueilStagiaireComponent,
   ],
   imports: [
     BrowserModule,
