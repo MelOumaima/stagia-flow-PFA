@@ -7,7 +7,7 @@ import { AuthService } from '../services/auth.service';
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
-  styleUrls: ['./register.component.css'] // ✅ "styleUrls" au pluriel
+  styleUrls: ['./register.component.css']
 })
 export class RegisterComponent implements OnInit {
   mode: 'register' | 'login' = 'register';
@@ -15,6 +15,7 @@ export class RegisterComponent implements OnInit {
   registerForm!: FormGroup;
   loginForm!: FormGroup;
   message: string = '';
+  messageType: 'success' | 'error' | 'warning' = 'error'; // ✅ Ajout de messageType
   errorMessage: string = '';
 
   roles = [
@@ -47,10 +48,21 @@ export class RegisterComponent implements OnInit {
     });
   }
 
+  // ✅ Méthode pour afficher les messages avec type
+  private showMessage(text: string, type: 'success' | 'error' | 'warning' = 'error') {
+    this.message = text;
+    this.messageType = type;
+
+    // Auto-hide message après 5 secondes
+    setTimeout(() => {
+      this.message = '';
+    }, 5000);
+  }
+
   // Inscription
   onRegister() {
     if (this.registerForm.invalid) {
-      this.message = '❌ Formulaire invalide. Veuillez remplir tous les champs.';
+      this.showMessage('❌ Formulaire invalide. Veuillez remplir tous les champs.', 'error');
       return;
     }
 
@@ -66,24 +78,23 @@ export class RegisterComponent implements OnInit {
 
     this.http.post('http://localhost:8080/api/auth/register', payload).subscribe({
       next: () => {
-        this.message = '✅ Merci pour votre inscription. Veuillez attendre la validation.';
+        this.showMessage('✅ Merci pour votre inscription. Veuillez attendre la validation.', 'success');
         this.registerForm.reset();
       },
       error: (error) => {
         if (error.status === 500 && error.error?.message?.includes('Email déjà utilisé')) {
-          this.message = 'Cet email est déjà utilisé.';
+          this.showMessage('❌ Cet email est déjà utilisé.', 'error');
         } else {
-          this.message = '❌ Échec de l\'inscription. Veuillez réessayer.';
+          this.showMessage('❌ Échec de l\'inscription. Veuillez réessayer.', 'error');
         }
       }
     });
   }
 
-
   // Connexion
   onLogin() {
     if (this.loginForm.invalid) {
-      this.message = '❌ Veuillez remplir correctement tous les champs.';
+      this.showMessage('❌ Veuillez remplir correctement tous les champs.', 'error');
       return;
     }
 
@@ -94,20 +105,24 @@ export class RegisterComponent implements OnInit {
         this.authService.setUser(user);
         console.log('Connexion réussie, currentUser:', this.authService.getUser());
 
-        // Redirection selon rôle
-        switch (user.role) {
-          case 'ENCADRANT':
-            this.router.navigateByUrl('/encadrant');
-            break;
-          case 'STAGIAIRE':
-            this.router.navigateByUrl('/stagiaire');
-            break;
-          default:
-            this.router.navigateByUrl('/');
-        }
+        this.showMessage('✅ Connexion réussie! Redirection...', 'success');
+
+        // Redirection selon rôle après un petit délai
+        setTimeout(() => {
+          switch (user.role) {
+            case 'ENCADRANT':
+              this.router.navigateByUrl('/encadrant');
+              break;
+            case 'STAGIAIRE':
+              this.router.navigateByUrl('/stagiaire');
+              break;
+            default:
+              this.router.navigateByUrl('/');
+          }
+        }, 1500);
       },
       error: () => {
-        this.errorMessage = '❌ Email ou mot de passe incorrect.';
+        this.showMessage('❌ Email ou mot de passe incorrect.', 'error');
       }
     });
   }
