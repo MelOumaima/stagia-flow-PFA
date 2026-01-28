@@ -44,7 +44,7 @@ public class Projet {
     @OneToMany(mappedBy = "projet", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Tache> taches;
 
-
+    private boolean ChannelCreated = false;
 
 
 
